@@ -16,6 +16,26 @@ La partie est enregistrée **dans le navigateur, pour une adresse donnée**. Une
 
 ---
 
+## 1.8.0 — Vos retours : trophées, caisses, bourriche et journal (23/12/2026)
+
+✅ **Sauvegarde conservée.** Les prises déjà dans la bourriche sont gardées ; leur taille, qui n'était pas enregistrée, est estimée d'après leur poids.
+
+### Nouveautés
+- **La salle des trophées** : Papi Émile a maintenant sa maison au village. Au mur, un cadre par espèce (poissons, crustacés et abominations) avec votre plus grosse prise, son nom, sa taille et son poids. Plus elle approche de la taille maximale de l'espèce, plus elle remplit son cadre. La plus lourde prise de votre partie a un cadre doré. Vos records actuels y sont déjà accrochés.
+- **« Tout relever »** : un bouton dans le panneau des caisses vide toutes les caisses d'un coup, avec un seul récapitulatif et un bouton pour toutes les remettre à l'eau.
+- **La caisse automatique est vraiment automatique** : pleine, elle se vide dans la bourriche et replonge, avec le même appât tant qu'il vous en reste (mie de pain ensuite). Le Reliquaire des abysses fait pareil. Jeu fermé, elles rattrapent le temps passé à votre retour.
+- **Une spécialité par canne** : coffres, chance d'objet, barre verte, bonus Perfect, abominations, vitesse des caisses, légendaires, or, rareté… Une canne moins puissante peut redevenir la bonne. Leurs autres caractéristiques ne changent pas.
+- **5 nouveaux crustacés**, chacun avec son abomination : cigale de mer, langouste, limule, crabe de cocotier, et un tout petit, très rare et très cher, que l'on vous laisse découvrir.
+- **Le journal de Papi Émile** : une nouvelle section du carnet. Ses 12 pages reviennent au fil de la partie et racontent le village, la grand-mère Odette, et ce qui dort sous le lac. Un indice est donné pour chaque page manquante. Les habitants ont aussi de nouvelles répliques quand le lac se corrompt.
+- **« Charger depuis le cloud »** : une nouvelle ligne du menu principal pour reprendre votre partie en ligne, sans passer par les options. Si l'appareil est déjà lié à votre pseudo, un clic suffit ; sinon, entrez votre pseudo et votre clé. Un résumé de la partie s'affiche avant de remplacer celle du navigateur.
+- **« Donner mon avis »** : un lien dans le menu, vers un formulaire (compte GitHub nécessaire).
+
+### Changements
+- **La bourriche se remplit selon la taille des prises**, en mètres (de 10 m avec la barque à 80 m avec l'Abysse-X ; une petite prise compte pour 20 cm). La prise qui dépasse est gardée. Ensuite, impossible de lancer la ligne ou de relever une caisse avant d'avoir vendu. **Plus aucune prise n'est relâchée**, et la statistique « Prises relâchées » disparaît.
+- Le carnet passe de 47 à 57 entrées. Les succès déjà obtenus (« Carnet complet », « Carcinologue »…) sont gardés.
+
+> **Mise à jour du serveur nécessaire, avant de publier le jeu.** Sinon, les joueurs qui dépassent 47 entrées de carnet n'apparaissent plus au classement (leur sauvegarde en ligne, elle, fonctionne). Collez le nouveau `server/cloud-save/worker.js` dans l'éditeur du Worker, puis *Deploy*. La base ne change pas. Le nouveau serveur accepte aussi les jeux 1.5 à 1.7.
+
 ## 1.7.1 — Une police plus lisible, et une série de corrections (11/11/2026)
 
 ✅ **Sauvegarde conservée.**

@@ -243,7 +243,7 @@ const LB_SIZE = 50;
 const FIRST_PLAYTIME_MAX = 150 * 3600;
 // Taille du carnet du jeu (dexTotal() dans game.js : chaque espèce et son abomination).
 // À METTRE À JOUR quand le jeu ajoute des poissons ou des crustacés, sinon leurs scores sont refusés.
-const DEX_MAX = 47;
+const DEX_MAX = 57;
 // catégories → colonne SQL (liste blanche : la colonne n'est jamais tirée de la requête)
 const LB_CATS = {
   earned: 'earned', heaviest: 'heaviest_kg', dex: 'dex', days: 'days', boat: 'boat', cthulhu: 'cthulhu',
@@ -274,7 +274,8 @@ function scoreFromSave(save, fish) {
 function scoreProblem(s) {
   const hours = s.playTime / 3600;
   if (s.caught > s.casts) return 'plus de prises que de lancers';
-  if (s.aboms > s.caught + 2000) return "nombre d'abominations incohérent";
+  // caught : poissons seulement ; les caisses automatiques remontent des abominations tant que le jeu tourne
+  if (s.aboms > s.caught + 2000 + hours * 1500) return "nombre d'abominations incohérent";
   if (s.boat > BOAT_MAX) return 'niveau de bateau invalide';
   if (s.dex > DEX_MAX) return 'carnet incohérent';
   if (s.cthulhu > s.caught) return 'plus de Grands Anciens que de prises';

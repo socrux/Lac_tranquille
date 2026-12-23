@@ -23,11 +23,12 @@ sauvegarde en ligne et classement sur un Worker Cloudflare + D1 (`server/cloud-s
 | `game.js`    | Cœur du jeu : données (poissons/crustacés/cannes/appâts/caisses), boucle de jeu, sauvegarde, progression (~16 pages, le plus gros fichier) |
 | `world.js`   | Monde : lac, météo, cycle jour/nuit, décor |
 | `character.js` | Personnalisation du personnage : palettes, `LOOK_OPTIONS`, `validLook()`, construction du sprite 18×21 |
-| `village.js` | Village : habitants `NPCS` (dialogues d'intro/salutations), économie (`MARKET`, `BANK`, bric-à-brac, bourriche), textes de la cinématique `INTRO_SCENES`, tutoriels (`GRANDPA`, `TUTO_FISH`, `TUTO_RETRY`, `TUTO_SAVE`), décors pixel art. Chargé après `character.js`, avant `game.js` |
+| `village.js` | Village : habitants `NPCS` (dialogues d'intro/salutations), économie (`MARKET`, `BANK`, bric-à-brac, taille de la bourriche), journal de Papi Émile (`LORE`), textes de la cinématique `INTRO_SCENES`, tutoriels (`GRANDPA`, `TUTO_FISH`, `TUTO_RETRY`, `TUTO_SAVE`), décors pixel art. Chargé après `character.js`, avant `game.js` |
 | `pixel.js`   | Utilitaires pixel art : `makeCanvas`, `pxRect`, `pxDisk`, `shadeHex`, `pixelize` |
 | `audio.js`   | Musique et SFX 100 % synthétisés (Web Audio API) via module IIFE `Sound` |
 | `style.css`  | Styles de l'UI |
 | `server/cloud-save/` | Worker Cloudflare (`worker.js`) + base D1 (`schema.sql`) : sauvegarde en ligne et classement ; tests `node server/cloud-save/test.mjs` ; déploiement : `README.md` |
+| `tests/jeu.mjs` | Tests des règles du jeu (bourriche, caisses, sauvegarde, versions) sans navigateur : `node tests/jeu.mjs` |
 | `CHANGELOG.md` | Notes de version, une section par `GAME_VERSION` (à compléter à chaque pull request, avec l'impact sur la sauvegarde : ✅ / ⚠️ / ⛔). Les points importants vont aussi dans `WHATS_NEW` (game.js, encart du menu) |
 
 ## Ordre de chargement important
@@ -86,8 +87,8 @@ l'évaluation complète de game.js (c'est le cas : chargement depuis le menu ou 
 2. Aucune dépendance externe, CDN ou fetch vers un domaine tiers — le jeu reste 100 % local
    et autonome (polices comprises : `fonts/`). **Seule exception : le Worker `server/cloud-save/`**
    (sauvegarde en ligne et classement, adresse dans `CLOUD_SAVE.url`, game.js), seule origine de
-   `connect-src` dans la CSP de `index.html`. Le lien vers les notes de version sur github.com est
-   un simple lien (aucune requête). Toute nouvelle origine doit aussi être ajoutée à la CSP.
+   `connect-src` dans la CSP de `index.html`. Les liens du menu vers github.com (notes
+   de version, avis) sont de simples liens (aucune requête). Toute nouvelle origine doit aussi être ajoutée à la CSP.
 3. `Math.random()` uniquement pour le gameplay. Jamais pour un identifiant, token ou usage
    cryptographique → `crypto.randomUUID()` / `crypto.getRandomValues()` si besoin.
 4. Données réseau (leaderboard, import/export de save) : toujours re-valider côté serveur avec
@@ -118,4 +119,5 @@ l'évaluation complète de game.js (c'est le cas : chargement depuis le menu ou 
 - Le jeu fonctionne en ouvrant simplement `index.html` (aucune étape de build).
 - La version `GAME_VERSION` est incrémentée, ainsi que `game-version` et les `?v=` d'`index.html`.
 - Les modifications respectent les conventions ci-dessus.
+- `node tests/jeu.mjs` et `node server/cloud-save/test.mjs` passent.
 - Données non fiables traitées : échappées/validées avant affichage ou stockage.

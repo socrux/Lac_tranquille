@@ -15,7 +15,7 @@ const $ = (id) => document.getElementById(id);
 const overlayEl = $('overlay');                 // consulté plusieurs fois par image
 
 // Version du jeu : à mettre à jour à chaque pull request (MAJEUR.MINEUR.CORRECTIF)
-const GAME_VERSION = '1.7.1';
+const GAME_VERSION = '1.8.0';
 // Garde-fou contre le cache : la page (index.html, <meta name="game-version">) et ce script doivent
 // être de la même version. Sinon, le navigateur a mélangé une copie en cache et une nouvelle
 // (GitHub Pages : cache de 10 minutes) : on recharge la page une seule fois (sessionStorage évite
@@ -33,9 +33,10 @@ const GAME_VERSION = '1.7.1';
 })();
 // Nouveautés affichées sur le menu de départ (les points importants ; le détail est dans CHANGELOG.md)
 const WHATS_NEW = [
-  'Nouvelle police d\'écriture, toujours en pixel art mais bien plus lisible : chiffres nets (3, 5, 2, 8…) et texte plus fluide',
-  'Le Grand Ancien n\'est plus relâché quand la bourriche est pleine',
-  'Copie de sécurité plus sûre, succès « Double casier » réparé, jeu plus fluide',
+  'Chez Papi Émile, au village : la salle des trophées, avec vos plus belles prises au mur',
+  'Caisses : bouton « Tout relever », et la caisse automatique se vide vraiment toute seule',
+  'La bourriche se remplit selon la taille des poissons, et ne relâche plus jamais une prise',
+  'Une spécialité par canne, 5 nouveaux crustacés (dont un très, très rare) et le journal de Papi Émile à compléter',
 ];
 // Écran tactile principal (téléphone, tablette) : consignes « Touchez » au lieu de « Cliquez »
 const TOUCH = !!window.matchMedia?.('(pointer: coarse)').matches;
@@ -181,19 +182,20 @@ const FISH_BY_ID = Object.fromEntries(FISH.map((f) => [f.id, f]));
 
 // speed : multiplicateur du temps d'attente. window : secondes de réaction en plus pour ferrer.
 // vigor : multiplicateur de la vigueur des poissons pendant la remontée (plus bas = plus calme).
-// cthulhu : multiplicateur de la chance de ferrer le Grand Ancien.
+// cthulhu : multiplicateur de la chance de ferrer le Grand Ancien. fx : spécialité de la canne (effets de FX, world.js),
+// pour que chacune garde son intérêt, même face à une canne plus puissante.
 const RODS = [
-  { id: 'bambou',  name: 'Canne en bambou',         price: 0,    speed: 1.0,  window: 0,    vigor: 1.0,  cthulhu: 1,   color: '#d8b060', desc: "Fidèle et légère. Elle a appartenu à votre grand-père." },
-  { id: 'verre',   name: 'Canne en fibre de verre', price: 150,  speed: 0.8,  window: 0.1,  vigor: 0.88, cthulhu: 1.5, color: '#3a8ce0', desc: "Solide et réactive. Un bon début." },
-  { id: 'carbone', name: 'Canne en carbone',        price: 600,  speed: 0.65, window: 0.18, vigor: 0.76, cthulhu: 2,   color: '#3a3a44', desc: "Légère comme une plume, sensible au moindre frisson." },
-  { id: 'maitre',  name: 'Canne de maître',         price: 2000, speed: 0.5,  window: 0.25, vigor: 0.64, cthulhu: 3,   color: '#c03a3a', desc: "Fabriquée à la main par le vieil artisan du village." },
-  { id: 'runique', name: 'Canne runique',           price: 6000, speed: 0.38, window: 0.35, vigor: 0.52, cthulhu: 6,   color: '#9a48d8', desc: "Gravée de symboles que personne ne sait lire. Elle vibre la nuit." },
-  { id: 'titane',  name: 'Canne télescopique en titane', price: 12000, speed: 0.34, window: 0.4,  vigor: 0.48, cthulhu: 7,  color: '#b8c4cc', desc: "Elle se déplie d'un geste. Ultra-légère, increvable." },
-  { id: 'abyssale', name: 'Canne abyssale',         price: 22000, speed: 0.3,  window: 0.45, vigor: 0.44, cthulhu: 8,  color: '#1e3a6a', desc: "Conçue pour pêcher par trois cents mètres de fond. Le lac n'est pas si profond… normalement." },
-  { id: 'capitaine', name: 'Canne du capitaine',    price: 38000, speed: 0.27, window: 0.5,  vigor: 0.4,  cthulhu: 10, color: '#c8962e', desc: "Manche en ivoire, anneaux en laiton. Une canne qui a vu tous les océans." },
-  { id: 'corail',  name: 'Canne en corail noir',    price: 60000, speed: 0.24, window: 0.56, vigor: 0.36, cthulhu: 12, color: '#3a1a2a', desc: "Taillée dans un corail qui ne pousse plus nulle part. Elle est tiède au toucher." },
-  { id: 'stellaire', name: 'Canne stellaire',       price: 90000, speed: 0.21, window: 0.62, vigor: 0.32, cthulhu: 15, color: '#e8e0ff', desc: "Son fil brille comme une étoile filante. Les poissons la suivent du regard." },
-  { id: 'rlyeh',   name: "Canne de R'lyeh",         price: 140000, speed: 0.18, window: 0.7, vigor: 0.28, cthulhu: 22, color: '#3fd08a', desc: "Elle n'a pas été fabriquée. Elle a été trouvée, plantée dans une ville engloutie." },
+  { id: 'bambou',  name: 'Canne en bambou',         price: 0,    speed: 1.0,  window: 0,    vigor: 1.0,  cthulhu: 1, fx: { chest: 0.5 },   color: '#d8b060', desc: "Fidèle et légère. Elle a appartenu à votre grand-père." },
+  { id: 'verre',   name: 'Canne en fibre de verre', price: 150,  speed: 0.8,  window: 0.1,  vigor: 0.88, cthulhu: 1.5, fx: { luck: 0.3 }, color: '#3a8ce0', desc: "Solide et réactive. Un bon début." },
+  { id: 'carbone', name: 'Canne en carbone',        price: 600,  speed: 0.65, window: 0.18, vigor: 0.76, cthulhu: 2, fx: { bar: 0.15 },   color: '#3a3a44', desc: "Légère comme une plume, sensible au moindre frisson." },
+  { id: 'maitre',  name: 'Canne de maître',         price: 2000, speed: 0.5,  window: 0.25, vigor: 0.64, cthulhu: 3, fx: { perfect: 1 },   color: '#c03a3a', desc: "Fabriquée à la main par le vieil artisan du village." },
+  { id: 'runique', name: 'Canne runique',           price: 6000, speed: 0.38, window: 0.35, vigor: 0.52, cthulhu: 6, fx: { abomMul: 1.5 },   color: '#9a48d8', desc: "Gravée de symboles que personne ne sait lire. Elle vibre la nuit." },
+  { id: 'titane',  name: 'Canne télescopique en titane', price: 12000, speed: 0.34, window: 0.4,  vigor: 0.48, cthulhu: 7, fx: { crate: 0.5 },  color: '#b8c4cc', desc: "Elle se déplie d'un geste. Ultra-légère, increvable." },
+  { id: 'abyssale', name: 'Canne abyssale',         price: 22000, speed: 0.3,  window: 0.45, vigor: 0.44, cthulhu: 8, fx: { legend: 2 },  color: '#1e3a6a', desc: "Conçue pour pêcher par trois cents mètres de fond. Le lac n'est pas si profond… normalement." },
+  { id: 'capitaine', name: 'Canne du capitaine',    price: 38000, speed: 0.27, window: 0.5,  vigor: 0.4,  cthulhu: 10, fx: { gold: 0.3 }, color: '#c8962e', desc: "Manche en ivoire, anneaux en laiton. Une canne qui a vu tous les océans." },
+  { id: 'corail',  name: 'Canne en corail noir',    price: 60000, speed: 0.24, window: 0.56, vigor: 0.36, cthulhu: 12, fx: { chest: 1.2, luck: 0.4 }, color: '#3a1a2a', desc: "Taillée dans un corail qui ne pousse plus nulle part. Elle est tiède au toucher." },
+  { id: 'stellaire', name: 'Canne stellaire',       price: 90000, speed: 0.21, window: 0.62, vigor: 0.32, cthulhu: 15, fx: { rare: 0.5 }, color: '#e8e0ff', desc: "Son fil brille comme une étoile filante. Les poissons la suivent du regard." },
+  { id: 'rlyeh',   name: "Canne de R'lyeh",         price: 140000, speed: 0.18, window: 0.7, vigor: 0.28, cthulhu: 22, fx: { cthVigor: 0.2, cthBar: 0.25 }, color: '#3fd08a', desc: "Elle n'a pas été fabriquée. Elle a été trouvée, plantée dans une ville engloutie." },
 ];
 RODS.forEach((r, i) => { r.tier = i + 1; });
 const ROD_BY_ID = Object.fromEntries(RODS.map((r) => [r.id, r]));
@@ -258,6 +260,27 @@ const CRUSTS = [
     abomDesc: "Il grince comme une porte qu'on aurait dû laisser fermée.",
   },
   {
+    kind: 'crust', id: 'cigale', name: 'Cigale de mer', tier: 2, spawn: 4.5, cm: [10, 45], kg: [0.1, 2], value: 65,
+    color: '#b8743a', shape: { type: 'lobster', len: 44, h: 16, plates: true, dark: '#7a4420' },
+    desc: "Un homard passé sous un rouleau à pâtisserie. Elle ne pince pas, mais elle vous juge.",
+    abomName: 'Cigale Stridente', abomColor: '#4a5a3a',
+    abomDesc: "Elle chante. Toutes les vitres du village ont vibré, et les étoiles aussi.",
+  },
+  {
+    kind: 'crust', id: 'langouste', name: 'Langouste', tier: 3, spawn: 2, cm: [20, 60], kg: [0.5, 6], value: 150,
+    color: '#c8502e', shape: { type: 'lobster', len: 50, h: 14, whip: true, dark: '#8a2e18' },
+    desc: "Pas de pinces, mais deux antennes plus longues qu'elle. Elle s'en sert pour frapper à la porte du casier.",
+    abomName: "Langouste d'Outre-Ondes", abomColor: '#5a2438',
+    abomDesc: "Ses antennes captent une radio qui n'émet plus depuis 1923. L'animateur vous dédie une chanson.",
+  },
+  {
+    kind: 'crust', id: 'limule', name: 'Limule', tier: 3, spawn: 1.6, cm: [30, 60], kg: [1, 4.5], value: 180,
+    color: '#8a7440', shape: { type: 'limule', len: 44, h: 22, dark: '#5a4824' },
+    desc: "450 millions d'années sans changer une seule pièce. Son sang est bleu, son calme aussi.",
+    abomName: "Limule d'Avant le Monde", abomColor: '#22303a',
+    abomDesc: "Elle était là avant le lac, avant l'eau. Sous son dôme, c'est encore la première nuit.",
+  },
+  {
     kind: 'crust', id: 'araignee', name: 'Crabe-araignée géant', tier: 3, spawn: 2.5, cm: [80, 370], kg: [3, 19], value: 120,
     color: '#d07a3a', shape: { type: 'crab', w: 20, h: 16, claw: 7, legs: 38, spider: true, dark: '#9a4a1e' },
     desc: "Ses pattes peuvent dépasser trois mètres d'envergure. Il reste pourtant d'un calme olympien.",
@@ -271,12 +294,26 @@ const CRUSTS = [
     abomName: 'Le Roi Rongé', abomColor: '#4a1a2a',
     abomDesc: "Il porte une couronne de coquillages et de dents. Les autres crustacés s'inclinent sur son passage.",
   },
+  {
+    kind: 'crust', id: 'cocotier', name: 'Crabe de cocotier', tier: 4, spawn: 0.6, cm: [40, 100], kg: [1.5, 4.1], value: 340,
+    color: '#6a5a9a', shape: { type: 'crab', w: 27, h: 22, claw: 16, legs: 28, dark: '#3e3468' },
+    desc: "Le plus gros des crabes de terre. Il ouvre les noix de coco à la pince… et, visiblement, les serrures aussi.",
+    abomName: 'Le Briseur de Crânes', abomColor: '#3a2a22',
+    abomDesc: "Il ne collectionne plus les noix de coco.",
+  },
+  {
+    kind: 'crust', id: 'bebe', name: 'Bébé Cthulhu', tier: 4, spawn: 0.08, cm: [8, 25], kg: [0.2, 1.2], value: 900,
+    color: '#5aa878', shape: { type: 'bebe', dark: '#3a7a54' },
+    desc: "Il bave, il gazouille, il rêve déjà de dévorer le monde. Rangé avec les crustacés, faute de mieux.",
+    abomName: 'Le Petit Dernier', abomColor: '#4a2a6a',
+    abomDesc: "Il vient de dire son premier mot. Tous les miroirs du village se sont fendus.",
+  },
 ];
 const CRUST_BY_ID = Object.fromEntries(CRUSTS.map((c) => [c.id, c]));
 const creature = (id) => FISH_BY_ID[id] || CRUST_BY_ID[id];
 
 // Caisses à crustacés. capacity : prises max. speed : vitesse de remplissage.
-// rare / abom : bonus de rareté et d'abomination pour les prises de la caisse.
+// rare / abom : bonus de rareté et d'abomination pour les prises de la caisse. auto : se vide seule (tickPots).
 const POTS = [
   { id: 'osier',    name: 'Casier en osier',        price: 120,  capacity: 3,  speed: 1.0,  rare: 0,   abom: 0,    color: '#c8a060', desc: "Petit et léger. Il attrape surtout des crevettes." },
   { id: 'bois',     name: 'Caisse en bois',         price: 450,  capacity: 6,  speed: 1.15, rare: 0.1, abom: 0,    color: '#9a6236', desc: "Solide et spacieuse, la caisse préférée des pêcheurs du coin." },
@@ -287,8 +324,8 @@ const POTS = [
   { id: 'nasse',    name: 'Nasse des grands fonds', price: 15000, capacity: 10, speed: 1.4,  rare: 1.3, abom: 0.04, color: '#4a6a5a', desc: "Un grand filet tendu sur une armature : il descend là où la lumière n'arrive plus." },
   { id: 'frigo',    name: 'Caisse frigorifique',    price: 25000, capacity: 16, speed: 1.6,  rare: 0.8, abom: 0,    color: '#e8eef2', desc: "Isolée et réfrigérée : les prises restent fraîches, et nombreuses." },
   { id: 'royale',   name: 'Cage à homards royale',  price: 40000, capacity: 12, speed: 1.6,  rare: 2.0, abom: 0.05, color: '#8a2a2a', desc: "Cerclée d'or. Les crustacés les plus nobles s'y sentent chez eux." },
-  { id: 'auto',     name: 'Caisse automatique',     price: 65000, capacity: 20, speed: 1.9,  rare: 1.4, abom: 0.02, color: '#3a4250', desc: "Moteur, appât automatique et voyant lumineux. La technologie au service du crabe." },
-  { id: 'reliquaire', name: 'Reliquaire des abysses', price: 100000, capacity: 14, speed: 1.8, rare: 2.6, abom: 0.15, color: '#2a1a3a', desc: "Un coffre ancien sorti d'une épave. Il s'ouvre tout seul quand il est plein." },
+  { id: 'auto',     name: 'Caisse automatique',     price: 65000, capacity: 20, speed: 1.9,  rare: 1.4, abom: 0.02, auto: true, color: '#3a4250', desc: "Moteur, appât automatique et voyant lumineux : pleine, elle remonte, se vide dans la bourriche et replonge." },
+  { id: 'reliquaire', name: 'Reliquaire des abysses', price: 100000, capacity: 14, speed: 1.8, rare: 2.6, abom: 0.15, auto: true, color: '#2a1a3a', desc: "Un coffre ancien sorti d'une épave. Plein, il s'ouvre tout seul au-dessus de la bourriche. Personne ne sait pourquoi." },
 ];
 POTS.forEach((p, i) => { p.tier = i + 1; });
 const POT_BY_ID = Object.fromEntries(POTS.map((p) => [p.id, p]));
@@ -311,6 +348,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const fmtNum = (n) => (typeof n === 'number' && Number.isFinite(n) ? n : 0).toLocaleString('fr-FR');
 const fmtKg = (kg) => (kg < 1 ? `${Math.round(kg * 1000)} g` : `${kg.toFixed(2).replace('.', ',')} kg`);
 const fmtCm = (cm) => `${cm.toFixed(1).replace('.', ',')} cm`;
+const fmtM = (cm) => (cm / 100).toFixed(1).replace('.', ',');
 // Pourcentage lisible, avec plus de décimales pour les toutes petites chances (ex. 0,01 %)
 function fmtPct(x) {
   const p = x * 100;
@@ -365,7 +403,7 @@ function emptyProgress() {
     curse: { day: 0, offers: [], active: null, decided: false },
     // village : prises gardées dans la bourriche (vendues au poissonnier), argent placé à la banque,
     // cours du poisson (historique quotidien), stock du jour du bric-à-brac, habitants déjà rencontrés
-    catches: [],            // { uid, id, abom, w (kg), v (valeur de base en pièces) }
+    catches: [],            // { uid, id, abom, w (kg), v (valeur de base en pièces), s (taille en cm) }
     bank: 0,
     market: { day: 0, index: MARKET.base, history: [] },
     bric: { day: 0, stock: [], sold: [] },
@@ -378,7 +416,7 @@ function emptyProgress() {
       casts: 0, caught: 0, missed: 0, early: 0, aboms: 0, perfects: 0, chests: 0,
       crusts: 0, potsCollected: 0, cthulhu: 0, earned: 0, spent: 0, playTime: 0, best: null,
       itemsFound: 0, itemsSold: 0, itemsEarned: 0, curses: 0,
-      fishSold: 0, released: 0, interest: 0,
+      fishSold: 0, interest: 0,
     },
   };
 }
@@ -388,7 +426,7 @@ function emptyProgress() {
 // sur le modèle de validLook(). Une valeur invalide est remplacée par la valeur par défaut.
 const SAVE_LIM = { money: 1e10, count: 1e7, bait: 1e5, pots: 50, time: 1e9 };
 const SAVE_FILE_MAX = 1024 * 1024;              // taille maximale d'un fichier de sauvegarde importé (1 Mo)
-const KEEPNET_SAVE_MAX = 200;                   // borne de lecture de la bourriche (cale maximale : 100)
+const KEEPNET_SAVE_MAX = 500;                   // borne de lecture de la bourriche (80 m à 20 cm minimum = 400 prises, plus une caisse)
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const vObj = (x) => (isObj(x) ? x : {});
 const vArr = (x) => (Array.isArray(x) ? x : []);
@@ -554,7 +592,11 @@ function validProgress(raw) {
     const f = hasOwn(FISH_BY_ID, c.id) ? FISH_BY_ID[c.id] : hasOwn(CRUST_BY_ID, c.id) ? CRUST_BY_ID[c.id] : null;
     if (!f) return null;
     seenCatch.add(c.uid);
-    return { uid: c.uid, id: f.id, abom: c.abom === true && !f.unique, w: vNum(c.w, f.kg[1] * 3), v: vInt(c.v, f.value * 100) };
+    const abom = c.abom === true && !f.unique;
+    const w = vNum(c.w, f.kg[1] * 3);
+    // taille absente (avant la 1.8.0) : estimée d'après le poids
+    const size = typeof c.s === 'number' && Number.isFinite(c.s) ? vNum(c.s, f.cm[1] * 3) : sizeFromWeight(f, abom, w);
+    return { uid: c.uid, id: f.id, abom, w, v: vInt(c.v, f.value * 100), s: size };
   }).filter(Boolean);
   p.itemSeq = p.catches.reduce((m, c) => Math.max(m, c.uid), p.itemSeq);
   });
@@ -759,9 +801,9 @@ function slotForItem(it) {
   return ACC_SLOTS.find((sl) => !equippedItem(sl.id))?.id ?? null;
 }
 
-// Toutes les sources d'effets actives : objets équipés, météo, nuit
+// Toutes les sources d'effets actives : spécialité de la canne, objets équipés, météo, nuit
 function activeSources() {
-  const out = [];
+  const out = [{ kind: 'rod', name: rod().name, fx: rod().fx, icon: itemIcon('rod', rod()) }];
   for (const sl of SLOTS) {
     const it = equippedItem(sl.id);
     if (it) out.push({ kind: 'item', name: it.name, fx: it.fx, icon: equipIcon(it) });
@@ -1060,18 +1102,21 @@ function rollCatch(f, abom) {
   return { size: Math.round(size * 10) / 10, weight: Math.round(weight * 1000) / 1000, money };
 }
 
-// --- Bourriche : les prises ne sont plus vendues automatiquement, elles attendent le poissonnier
+// Taille d'une prise d'après son poids (inverse moyen de rollCatch)
+const sizeFromWeight = (f, abom, w) =>
+  lerp(f.cm[0], f.cm[1], clamp((w / (abom ? 1.8 : 1) - f.kg[0]) / (f.kg[1] - f.kg[0]), 0, 1) ** (1 / 1.5)) * (abom ? 1.4 : 1);
+
+// --- Bourriche : les prises y attendent le poissonnier. Chacune prend de la place selon sa taille.
+// Une prise n'est jamais perdue : celle qui dépasse la capacité est gardée, mais ensuite on ne peut
+// plus lancer sa ligne (onAction) ni relever de caisse (collectPots) avant d'avoir vendu.
 const keepnetSize = () => keepnetCap(boatLevel());
-const keepnetFull = () => progress.catches.length >= keepnetSize();
-// Garde une prise dans la bourriche ; si elle est pleine, la prise est relâchée (rien n'est vendu)
-// (le Grand Ancien, prise unique et très rare, n'est jamais relâché : il dépasse la capacité)
+const keepnetUsed = () => progress.catches.reduce((s, c) => s + Math.max(CATCH_MIN_CM, c.s), 0);
+const keepnetFull = () => keepnetUsed() >= keepnetSize();
+const keepnetText = () => `${fmtM(keepnetUsed())} / ${keepnetSize() / 100} m`;
+const KEEPNET_FULL_MSG = 'La bourriche est pleine ! Direction la poissonnerie du village.';
+const idleHint = () => (keepnetFull() ? KEEPNET_FULL_MSG : `${CLICK} sur le lac pour lancer la ligne`);
 function keepCatch(f, abom, c) {
-  if (keepnetFull() && !f.unique) {
-    progress.stats.released = (progress.stats.released || 0) + 1;
-    return false;
-  }
-  progress.catches.push({ uid: ++progress.itemSeq, id: f.id, abom: !!abom && !f.unique, w: c.weight, v: Math.max(1, Math.round(c.money)) });
-  return true;
+  progress.catches.push({ uid: ++progress.itemSeq, id: f.id, abom: !!abom && !f.unique, w: c.weight, v: Math.max(1, Math.round(c.money)), s: c.size });
 }
 // Prix de rachat du poissonnier : valeur de la prise × cours du poisson du jour
 const fishPrice = (c) => Math.max(1, Math.round((c.v * progress.market.index) / MARKET.base));
@@ -1108,10 +1153,10 @@ function strike() {
   const loot = m?.chest?.got ? rollChestLoot() : null;
   const flags = registerCatch(f, abom, c);
   // le bonus « Perfect » augmente la valeur de la prise (versée à la vente)
-  const stored = keepCatch(f, abom, { ...c, money: c.money + bonus });
+  keepCatch(f, abom, { ...c, money: c.money + bonus });
   const drop = Math.random() < itemDropChance(f.tier, abom, 'fish') ? addItem(rollItem(f.tier, abom)) : null;
   const part = rollSpecialPart(f.tier, 'fish');
-  game.catch = { f, abom, ...c, perfect, bonus, loot, drop, part, stored, goldBonus: M.gold, ...flags };
+  game.catch = { f, abom, ...c, perfect, bonus, loot, drop, part, goldBonus: M.gold, ...flags };
   if (f.unique) progress.stats.cthulhu = (progress.stats.cthulhu || 0) + 1;
   if (loot) {
     progress.baits[loot.bait.id] = (progress.baits[loot.bait.id] || 0) + loot.qty;
@@ -1272,31 +1317,59 @@ function rollCrust(pot) {
   return { id: cr.id, abom, ...rollCatch(cr, abom) };
 }
 
-// Fait "travailler" les caisses : une prise de temps en temps, en temps réel (même jeu fermé)
+// Fait "travailler" les caisses : une prise de temps en temps, en temps réel (même jeu fermé).
+// Une caisse automatique pleine se vide dans la bourriche et replonge, tant qu'il y a de la place.
+// Elle ne le fait que pendant la partie (inGame) : au retour du joueur, elle rattrape le temps passé.
 function tickPots() {
   const now = Date.now();
+  const got = { n: 0, items: 0, name: '' };
   for (const p of progress.pots) {
     if (!p) continue;
     let guard = 0;
-    while (!potFull(p) && now >= p.nextAt && guard++ < 50) {
+    while (guard++ < 1000) {
+      if (potFull(p)) {
+        if (!potType(p).auto || !inGame) break;
+        if (keepnetFull()) { p.nextAt = Math.max(p.nextAt, now); break; }   // en attente : le temps perdu n'est pas rattrapé
+        const { results, drops } = emptyPot(p);
+        p.bait = takeBait(p.bait);
+        got.n += results.length;
+        got.items += drops.length;
+        got.name = potType(p).name;
+      }
+      if (now < p.nextAt) break;
       p.contents.push(rollCrust(p));
       p.nextAt += potInterval(p) * rand(0.6, 1.4) * 1000;
     }
   }
+  if (got.n) onAutoEmptied(got);
+}
+
+function onAutoEmptied({ n, items, name }) {
+  pushToast({ icon: ICONS.crate, label: name, title: `${n} prises dans la bourriche`,
+    sub: [items && `${items} objet${items > 1 ? 's' : ''} trouvé${items > 1 ? 's' : ''}`, keepnetFull() && 'La bourriche est pleine !'].filter(Boolean).join(' · '),
+    sound: () => Sound.splash() });
+  writeSave();
+  updateHud();
+  if (game.state === 'idle' && keepnetFull()) say(idleHint());
+  if (openPanelName === 'crates') renderCrates();
+  if (openPanelName === 'fishmonger') renderFishmonger();
+}
+
+// Prend un appât en stock pour une caisse (mie de pain s'il n'y en a plus)
+function takeBait(baitId) {
+  if (baitId === 'pain' || !(progress.baits[baitId] > 0)) return 'pain';
+  if (--progress.baits[baitId] <= 0) {
+    delete progress.baits[baitId];
+    if (progress.bait === baitId) progress.bait = 'pain';
+  }
+  return baitId;
 }
 
 function deployPot(slot, typeId, baitId) {
   // un emplacement par niveau de bateau (une caisse déjà posée au-delà peut être relevée, pas reposée)
   if (slot >= potSlotCount() || progress.pots[slot] || potsAvailable(typeId) <= 0) return false;
-  if (baitId !== 'pain') {
-    if (!(progress.baits[baitId] > 0)) baitId = 'pain';
-    else if (--progress.baits[baitId] <= 0) {
-      delete progress.baits[baitId];
-      if (progress.bait === baitId) progress.bait = 'pain';
-    }
-  }
   const now = Date.now();
-  const pot = { type: typeId, bait: baitId, placedAt: now, nextAt: now, contents: [] };
+  const pot = { type: typeId, bait: takeBait(baitId), placedAt: now, nextAt: now, contents: [] };
   pot.nextAt = now + potInterval(pot) * rand(0.6, 1.4) * 1000;
   progress.pots[slot] = pot;
   addRipple(POT_SLOTS[slot].x, POT_SLOTS[slot].y, 1.2);
@@ -1306,35 +1379,53 @@ function deployPot(slot, typeId, baitId) {
   return true;
 }
 
-let lastPot = null;   // dernière caisse relevée (pour le récapitulatif)
-let lastPotPart = null;
-
-function collectPot(slot) {
-  tickPots();
-  const pot = progress.pots[slot];
-  if (!pot) return;
-  progress.pots[slot] = null;
-  lastPotPart = null;
+// Verse le contenu d'une caisse dans la bourriche : carnet, objets, pièces spéciales, statistiques, succès
+function emptyPot(pot) {
   const gold = 1 + mods().gold;
   const drops = [];
+  const parts = [];
   const results = pot.contents.map((it) => {
     const cr = CRUST_BY_ID[it.id];
     const c = { ...it, money: Math.round(it.money * gold) };
     if (Math.random() < itemDropChance(cr.tier, it.abom, 'pot')) drops.push(addItem(rollItem(cr.tier, it.abom)));
     const part = rollSpecialPart(cr.tier, 'pot');
-    if (part) { lastPotPart = part; onSpecialPartFound(part); }
+    if (part) { parts.push(part); onSpecialPartFound(part); }
     const flags = registerCatch(cr, it.abom, c);
-    return { cr, ...c, ...flags, stored: keepCatch(cr, it.abom, c) };
+    keepCatch(cr, it.abom, c);
+    return { cr, ...c, ...flags };
   });
+  pot.contents = [];
   progress.stats.crusts = (progress.stats.crusts || 0) + results.length;
   progress.stats.potsCollected = (progress.stats.potsCollected || 0) + 1;
-  lastPot = { slot, type: pot.type, bait: pot.bait, results, drops, part: lastPotPart };
-  addRipple(POT_SLOTS[slot].x, POT_SLOTS[slot].y, 1);
-  if (results.length) Sound.catchFish(results.some((r) => r.abom)); else Sound.miss();
-  if (drops.length) later(() => Sound.itemFound(Math.max(...drops.map((d) => itemDef(d.inst).tier))), 500);
   for (const r of results) checkAchievements({ type: 'catch', ...r, f: r.cr });
   for (const d of drops) checkAchievements({ type: 'item', item: itemDef(d.inst) });
-  checkAchievements({ type: 'collect', full: results.length >= POT_BY_ID[pot.type].capacity });
+  checkAchievements({ type: 'collect', full: results.length >= potType(pot).capacity });
+  return { results, drops, parts };
+}
+
+let lastLift = null;   // dernier relevé, une ou plusieurs caisses (pour le récapitulatif)
+
+// Relève les caisses des emplacements donnés. Bourriche pleine : les caisses suivantes restent à l'eau.
+function collectPots(slots) {
+  tickPots();
+  const lift = { pots: [], results: [], drops: [], parts: [], left: 0 };
+  for (const slot of slots) {
+    const pot = progress.pots[slot];
+    if (!pot) continue;
+    if (pot.contents.length && keepnetFull()) { lift.left++; continue; }
+    const r = emptyPot(pot);
+    progress.pots[slot] = null;
+    lift.pots.push({ slot, type: pot.type, bait: pot.bait });
+    for (const k of ['results', 'drops', 'parts']) lift[k].push(...r[k]);
+    addRipple(POT_SLOTS[slot].x, POT_SLOTS[slot].y, 1);
+  }
+  if (!lift.pots.length) {
+    if (lift.left) { say(KEEPNET_FULL_MSG); crateMsg(KEEPNET_FULL_MSG); Sound.miss(); }
+    return;
+  }
+  lastLift = lift;
+  if (lift.results.length) Sound.catchFish(lift.results.some((r) => r.abom)); else Sound.miss();
+  if (lift.drops.length) later(() => Sound.itemFound(Math.max(...lift.drops.map((d) => itemDef(d.inst).tier))), 500);
   writeSave();
   updateHud();
   openPanel('pot');
@@ -1639,6 +1730,7 @@ function onAction(target) {
   if (!inGame || !overlayEl.hidden) return;
   switch (game.state) {
     case 'idle':
+      if (keepnetFull() && !tuto.fishing) { say(KEEPNET_FULL_MSG); Sound.miss(); break; }
       cast(target);
       break;
     case 'waiting':
@@ -1661,7 +1753,7 @@ function continueAfterCatch() {
   $('catch-card').hidden = true;
   if (cth.active) cthulhuSink();
   setState('idle');
-  say(`${CLICK} sur le lac pour lancer la ligne`);
+  say(idleHint());
   Sound.click();
 }
 
@@ -1891,6 +1983,7 @@ function update(dt) {
     potTimer = 1;
     tickPots();
     checkAchievements();
+    checkLore();
     if (openPanelName === 'crates') refreshCrateStatus();
     if (openPanelName === 'curses') updateCurseStatus();
   }
@@ -1975,7 +2068,7 @@ function update(dt) {
       if (game.t >= SWAP_OUT + SWAP_IN + 0.4) {
         game.swap = null;
         setState('idle');
-        say(`${CLICK} sur le lac pour lancer la ligne`);
+        say(idleHint());
         Sound.achievement();
         pushToast({ icon: ICONS.boat, label: `Bateau niveau ${boatLevel()}`, title: boatDef().name,
           sub: `Cannes et caisses jusqu'au niveau ${boatMaxTier(boatLevel())} débloquées`, sound: () => Sound.chestGet() });
@@ -1995,7 +2088,7 @@ function update(dt) {
       game.float.y += (tip.y - game.float.y) * p * 0.15;
       if (game.t >= 1.6) {
         setState('idle');
-        say(`${CLICK} sur le lac pour lancer la ligne`);
+        say(idleHint());
       }
       break;
     }
@@ -3329,14 +3422,13 @@ function showCatchCard() {
   $('cc-rarity').style.color = r.abom ? '#d9a0ff' : r.f.unique ? '#6af0b0' : rar.color;
   $('cc-name').textContent = fishName(r.f, r.abom);
   $('cc-dims').textContent = `${fmtCm(r.size)}  ·  ${fmtKg(r.weight)}`;
-  // la prise part dans la bourriche (vendue au poissonnier), ou est relâchée si la bourriche est pleine
+  // la prise part dans la bourriche (vendue au poissonnier)
   const value = Math.round(((r.money + r.bonus) * progress.market.index) / MARKET.base);
-  $('cc-money').innerHTML = r.stored
-    ? `Valeur : ${fmtNum(value)} ${coinImg()}` +
-      (r.goldBonus > 0 ? ` <span class="cc-perfect">(or +${Math.round(r.goldBonus * 100)} %)</span>` : '') +
-      (r.perfect ? ` <span class="cc-perfect">(+${fmtNum(r.bonus)} Perfect)</span>` : '') +
-      `<small class="cc-keep">Dans la bourriche (${progress.catches.length} / ${keepnetSize()}) · à vendre au poissonnier</small>`
-    : `<small class="cc-keep full">Bourriche pleine (${keepnetSize()} / ${keepnetSize()}) : vous relâchez la prise. Passez voir le poissonnier au village !</small>`;
+  $('cc-money').innerHTML = `Valeur : ${fmtNum(value)} ${coinImg()}` +
+    (r.goldBonus > 0 ? ` <span class="cc-perfect">(or +${Math.round(r.goldBonus * 100)} %)</span>` : '') +
+    (r.perfect ? ` <span class="cc-perfect">(+${fmtNum(r.bonus)} Perfect)</span>` : '') +
+    (keepnetFull() ? `<small class="cc-keep full">Bourriche pleine (${keepnetText()}) : passez voir le poissonnier au village !</small>`
+      : `<small class="cc-keep">Dans la bourriche (${keepnetText()}) · à vendre au poissonnier</small>`);
   $('cc-loot').hidden = !r.loot;
   if (r.loot) {
     $('cc-loot').innerHTML = `<img src="${itemIcon('bait', r.loot.bait)}" alt=""> Coffre : ${r.loot.qty} × ${r.loot.bait.name}`;
@@ -3385,7 +3477,7 @@ function updateHud() {
   $('hud-admin').hidden = !admin.on;
   $('hud-name').textContent = progress.look?.name || '';
   $('hud-money').textContent = fmtNum(progress.money);
-  $('hud-count').textContent = `${progress.catches.length} / ${keepnetSize()}`;
+  $('hud-count').textContent = keepnetText();
   $('hud-count').classList.toggle('full', keepnetFull());
   const b = bait();
   $('hud-bait').textContent = b.pack === 0 ? b.name : `${b.name} (${progress.baits[b.id] || 0})`;
@@ -3464,6 +3556,7 @@ function enterGame() {
   if (!progress.weather) setWeather('clair', false);
   refreshCurseDay(false);
   catchUpDays(false);                              // cours du poisson, intérêts, stock du bric-à-brac
+  loreKnown = new Set(LORE.filter((l) => l.test(progress)));   // seules les nouvelles pages sont annoncées
   curseVis.id = activeCurse()?.id || null;
   curseVis.a = curseVis.id ? 1 : 0;
   // pas de transition visuelle en arrivant : le ciel est directement à la bonne heure et à la bonne météo
@@ -3471,7 +3564,7 @@ function enterGame() {
   drops.length = 0;
   updateHud();
   setState('idle');
-  say(`${CLICK} sur le lac pour lancer la ligne`);
+  say(idleHint());
   cloudAutoEnable();                               // sauvegarde en ligne activée par défaut
   tutoMaybeStart();                                // pêche d'entraînement / astuce sauvegarde
 }
@@ -3899,8 +3992,9 @@ function npcPortrait(npc) {
 }
 function npcBar(id) {
   const npc = NPC_BY_ID[id];
+  const greet = npc.greetDark && corruption() >= 0.5 ? [...npc.greet, ...npc.greetDark] : npc.greet;
   return `<img src="${npcPortrait(npc)}" alt=""><div><b>${escapeHtml(npc.name)}</b> <small>${escapeHtml(npc.role)}</small>
-    <p>« ${escapeHtml(fillText(pick(npc.greet)))} »</p></div>`;
+    <p>« ${escapeHtml(fillText(pick(greet)))} »</p></div>`;
 }
 
 // --- dialogue de présentation
@@ -3960,6 +4054,7 @@ function openService(id) {
   else if (id === 'yard') { shopMode = 'yard'; shopTab = 'yard'; openPanel('shop'); }
   else if (id === 'bank') openPanel('bank');
   else if (id === 'fish') openPanel('fishmonger');
+  else if (id === 'papi') openPanel('trophies');
 }
 
 // --- le plan du village
@@ -4138,7 +4233,7 @@ function renderFishmonger() {
   $('fm-purse').textContent = fmtNum(progress.money);
   fmStacks = renderCatchList($('fm-list'), true);
   const total = keepnetValue();
-  $('fm-total').innerHTML = `Bourriche : ${progress.catches.length} / ${keepnetSize()} prises · ${fmtNum(total)} ${coinImg()}`;
+  $('fm-total').innerHTML = `Bourriche : ${keepnetText()} · ${progress.catches.length} prise${progress.catches.length > 1 ? 's' : ''} · ${fmtNum(total)} ${coinImg()}`;
   $('fm-sell-all').disabled = !progress.catches.length;
 }
 
@@ -4551,7 +4646,7 @@ $('opt-intro').addEventListener('click', () => {
 // ===========================================================================
 let openPanelName = null;
 const PANELS = ['book', 'shop', 'sheet', 'options', 'crates', 'pot', 'achievements', 'char', 'leaderboard', 'curses',
-  'village', 'talk', 'bank', 'fishmonger'];
+  'village', 'talk', 'bank', 'fishmonger', 'trophies'];
 const MENU_PANELS = ['options', 'char', 'leaderboard'];   // accessibles depuis le menu principal
 
 function openPanel(name) {
@@ -4575,6 +4670,7 @@ function openPanel(name) {
   if (name === 'village') renderVillage();
   if (name === 'bank') { $('bank-npc').innerHTML = npcBar('bank'); $('bank-msg').textContent = ''; renderBank(); }
   if (name === 'fishmonger') { $('fm-npc').innerHTML = npcBar('fish'); renderFishmonger(); }
+  if (name === 'trophies') { $('trophy-npc').innerHTML = npcBar('papi'); renderTrophies(); }
   Sound.click();
 }
 
@@ -4586,6 +4682,7 @@ function closePanel() {
   const was = openPanelName;
   openPanelName = null;
   updateHud();
+  if (inGame && game.state === 'idle') say(idleHint());   // bourriche vidée ou agrandie entre-temps
   // éditeur fermé depuis le menu (Échap) : on remet le menu à zéro, comme le bouton « Annuler »
   if (was === 'char' && !inGame) refreshMenu();
 }
@@ -4601,7 +4698,7 @@ overlayEl.addEventListener('pointerdown', (e) => {
 
 // ---------------------------------------------------------------------------
 // Carnet (livre) : Poissons et Crustacés (une double page par espèce : normale / abomination),
-// Objets et Accessoires (deux objets par double page). Un objet jamais obtenu apparaît en
+// Objets et Accessoires (deux objets par double page), Journal de Papi Émile (deux pages par double page). Un objet jamais obtenu apparaît en
 // silhouette noire, caractéristiques masquées ; sa rareté reste visible, pour savoir s'il existe mieux.
 // ---------------------------------------------------------------------------
 let bookSection = 'fish';
@@ -4614,10 +4711,11 @@ const BOOK = {
   items: { items: true, title: 'Objets', prefix: 'O',
     list: ITEMS.filter((it) => it.slot !== 'acc').sort((a, b) => ITEM_KINDS.findIndex((k) => k.id === a.slot) - ITEM_KINDS.findIndex((k) => k.id === b.slot) || a.tier - b.tier) },
   acc: { items: true, title: 'Accessoires', prefix: 'A', list: ITEMS.filter((it) => it.slot === 'acc').sort((a, b) => a.tier - b.tier) },
+  lore: { lore: true, title: 'Journal de Papi Émile', list: LORE },
 };
 const bookList = () => BOOK[bookSection].list;
 const itemSection = () => !!BOOK[bookSection].items;
-const spreadCount = () => (itemSection() ? Math.ceil(bookList().length / 2) : bookList().length) + 1;
+const spreadCount = () => (itemSection() || BOOK[bookSection].lore ? Math.ceil(bookList().length / 2) : bookList().length) + 1;
 const dexTotal = () => FISH.reduce((s, f) => s + (f.unique ? 1 : 2), 0) + CRUSTS.length * 2;
 
 function vigorDots(v) {
@@ -4718,8 +4816,40 @@ function itemCoverPages() {
   return [left, right];
 }
 
+// --- journal de Papi Émile : les pages reviennent au fil de la partie (LORE, village.js)
+let loreKnown = new Set();
+function checkLore() {
+  if (!inGame) return;
+  for (const l of LORE) {
+    if (loreKnown.has(l) || !l.test(progress)) continue;
+    loreKnown.add(l);
+    pushToast({ icon: ICONS.book, label: 'Journal de Papi Émile', title: `Page retrouvée : ${l.title}`, sub: 'À lire dans le carnet (Journal).', sound: () => Sound.page() });
+  }
+}
+function journalPage(i) {
+  const l = LORE[i];
+  const known = l.test(progress);
+  return `
+    <div class="page-head"><span></span><span class="page-num">Page ${i + 1}</span></div>
+    <h2>${known ? escapeHtml(l.title) : 'Page arrachée'}</h2>
+    <p class="desc lore">${known ? escapeHtml(fillText(l.text)) : `Il ne reste qu'un bout de papier mouillé…<br><br>Indice : ${escapeHtml(l.hint)}`}</p>`;
+}
+function journalCover() {
+  const n = LORE.filter((l) => l.test(progress)).length;
+  const left = `
+    <div class="cover">
+      <h2>Journal de Papi Émile</h2>
+      <p class="big">Pages retrouvées : ${n} / ${LORE.length}</p>
+      <p class="desc note">« Le lac m'a pris des pages. Il les rend<br>à ceux qui lui tiennent compagnie. »</p>
+    </div>`;
+  const right = `<h2>Sommaire</h2><ul class="toc">${LORE.map((l, i) => `<li data-goto="${Math.floor(i / 2) + 1}">
+      <span>Page ${i + 1}</span><span>${l.test(progress) ? escapeHtml(l.title) : '????'}</span><span class="dots"></span></li>`).join('')}</ul>`;
+  return [left, right];
+}
+
 function coverPages() {
   if (itemSection()) return itemCoverPages();
+  if (BOOK[bookSection].lore) return journalCover();
   const list = bookList();
   const normals = list.filter((f) => progress.dex[dexKey(f, false)]).length;
   const withAbom = list.filter((f) => !f.unique);
@@ -4765,6 +4895,11 @@ function renderBook(dir = 0) {
     right.innerHTML = itemPage(b, i + 1);
     left.className = `page left item-page${progress.seen[a.id] ? '' : ' unknown'}`;
     right.className = `page right item-page${!b || progress.seen[b.id] ? '' : ' unknown'}`;
+  } else if (BOOK[bookSection].lore) {
+    left.innerHTML = journalPage((spread - 1) * 2);
+    right.innerHTML = journalPage((spread - 1) * 2 + 1);
+    left.className = 'page left';
+    right.className = 'page right';
   } else {
     const f = bookList()[spread - 1];
     left.innerHTML = fishPage(f, false, spread - 1);
@@ -4810,6 +4945,71 @@ document.querySelectorAll('[data-section]').forEach((b) => b.addEventListener('c
 }));
 
 // ---------------------------------------------------------------------------
+// Salle des trophées (chez Papi Émile) : la plus grosse prise de chaque espèce, encadrée au mur.
+// Tout vient du carnet (progress.dex) : rien de plus à sauvegarder.
+// ---------------------------------------------------------------------------
+const TROPHY_ROOMS = [['Poissons', FISH, false], ['Crustacés', CRUSTS, false],
+  ['Abominations du lac', FISH.filter((f) => !f.unique), true], ['Abominations des caisses', CRUSTS, true]]
+  .flatMap(([title, list, abom]) => {
+    const n = Math.ceil(list.length / TROPHY_SPOTS.length);
+    return Array.from({ length: n }, (_, i) => ({
+      title: `${title} (${i + 1} / ${n})`, abom, list: list.slice(i * TROPHY_SPOTS.length, (i + 1) * TROPHY_SPOTS.length),
+    }));
+  });
+let trophyRoom = 0;
+let trophyArt = null;
+
+// Dessine une créature centrée dans son cadre, à la fraction k de la place disponible
+function drawTrophy(c, f, opts, spot, k) {
+  let cv = makeCanvas(100, 72);
+  const box = () => {                              // contour réel du dessin dans son canvas
+    const { width: w, height: h } = cv;
+    const d = cv.getContext('2d').getImageData(0, 0, w, h).data;
+    let x0 = w, x1 = 0, y0 = h, y1 = 0;
+    for (let i = 3; i < d.length; i += 4) {
+      if (!d[i]) continue;
+      const x = (i >> 2) % w, y = Math.floor((i >> 2) / w);
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1);
+    }
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  };
+  renderFishCanvas(cv, f, opts);
+  let b = box();
+  const s = Math.min((spot.w - 14) / b.w, (spot.h - 14) / b.h) * k;
+  cv = makeCanvas(Math.round(100 * s), Math.round(72 * s));   // redessinée à la bonne taille : pixels toujours nets
+  renderFishCanvas(cv, f, opts);
+  b = box();
+  c.drawImage(cv, b.x, b.y, b.w, b.h, spot.x + Math.round((spot.w - b.w) / 2), spot.y + Math.round((spot.h - b.h) / 2), b.w, b.h);
+}
+
+function renderTrophies() {
+  const room = TROPHY_ROOMS[trophyRoom];
+  const best = progress.stats.best;
+  $('trophy-title').textContent = room.title;
+  $('trophy-count').textContent = `Trophées : ${Object.keys(progress.dex).length} / ${dexTotal()}`;
+  const c = $('trophy-canvas').getContext('2d');
+  c.drawImage(trophyArt ||= buildTrophyRoom(), 0, 0);
+  $('trophy-labels').innerHTML = room.list.map((f, i) => {
+    const spot = TROPHY_SPOTS[i];
+    const e = progress.dex[dexKey(f, room.abom)];
+    const star = !!e && best?.id === f.id && best.abom === room.abom;   // la plus lourde prise de la partie : cadre doré
+    drawTrophyFrame(c, spot, star, room.abom);
+    // plus la prise est proche de la taille maximale de l'espèce, plus elle remplit son cadre
+    const k = e ? 0.65 + 0.35 * clamp((e.maxSize - f.cm[0]) / (f.cm[1] * (room.abom ? 1.4 : 1) - f.cm[0]), 0, 1) : 0.8;
+    drawTrophy(c, f, { abom: room.abom, silhouette: !e }, spot, k);
+    return `<div class="trophy-label${star ? ' star' : ''}" style="left:${((spot.x - 6) / LW) * 100}%;top:${((spot.y + spot.h + 1) / LH) * 100}%;width:${((spot.w + 12) / LW) * 100}%">
+      <b>${e ? escapeHtml(fishName(f, room.abom)) : '????'}</b><small>${e ? `${fmtCm(e.maxSize)} · ${fmtKg(e.maxWeight)}` : 'Cadre à remplir'}</small></div>`;
+  }).join('');
+}
+function turnTrophies(d) {
+  trophyRoom = (trophyRoom + d + TROPHY_ROOMS.length) % TROPHY_ROOMS.length;
+  renderTrophies();
+  Sound.page();
+}
+$('trophy-prev').addEventListener('click', () => turnTrophies(-1));
+$('trophy-next').addEventListener('click', () => turnTrophies(1));
+
+// ---------------------------------------------------------------------------
 // Boutique
 // ---------------------------------------------------------------------------
 let shopTab = 'stock';
@@ -4817,7 +5017,7 @@ let shopMode = 'bric';       // 'bric' : bric-à-brac de Josette · 'yard' : cha
 const SHOP_TABS = { bric: ['stock', 'rods', 'baits', 'pots'], yard: ['yard'] };
 
 function rodEffects(r) {
-  return `Attente ${r.speed < 1 ? `−${Math.round((1 - r.speed) * 100)} %` : 'normale'} · Réaction +${r.window.toFixed(2).replace('.', ',')} s · Vigueur des poissons ${r.vigor < 1 ? `−${Math.round((1 - r.vigor) * 100)} %` : 'normale'}`;
+  return `Attente ${r.speed < 1 ? `−${Math.round((1 - r.speed) * 100)} %` : 'normale'} · Réaction +${r.window.toFixed(2).replace('.', ',')} s · Vigueur des poissons ${r.vigor < 1 ? `−${Math.round((1 - r.vigor) * 100)} %` : 'normale'}<br>Spécialité : ${fxLines(r.fx).join(' · ')}`;
 }
 function baitEffects(b) {
   if (b.rare === 0 && b.abom === 0) return 'Aucun bonus';
@@ -4828,6 +5028,7 @@ function potEffects(p) {
   const parts = [`Capacité ${p.capacity}`, `Vitesse ×${String(p.speed).replace('.', ',')}`];
   if (p.rare) parts.push(`Rareté +${Math.round(p.rare * 100)} %`);
   if (p.abom) parts.push(`Abomination +${fmtPct(p.abom)}`);
+  if (p.auto) parts.push('Se vide toute seule');
   return parts.join(' · ');
 }
 
@@ -5120,7 +5321,7 @@ function renderSheet() {
   document.querySelectorAll('[data-stab]').forEach((b) => b.classList.toggle('active', b.dataset.stab === sheetTab));
   if (sheetTab === 'inv' && $('btn-inv').classList.contains('bang')) setInvBadge(false);   // inventaire vu
   $('inv-count').textContent = `(${progress.items.length})`;
-  $('fish-count').textContent = `(${progress.catches.length}/${keepnetSize()})`;
+  $('fish-count').textContent = `(${keepnetText()})`;
   $('sheet-main').hidden = sheetTab !== 'gear';
   $('sheet-inv').hidden = sheetTab !== 'inv';
   $('sheet-fish').hidden = sheetTab !== 'fish';
@@ -5131,9 +5332,9 @@ function renderSheet() {
 
 // Bourriche (consultation) : la vente se fait chez le poissonnier du village
 function renderKeepnet() {
-  $('fish-hint').innerHTML = `${progress.catches.length} / ${keepnetSize()} prises · valeur au cours du jour (${fmtIndex(progress.market.index)}) : ` +
+  $('fish-hint').innerHTML = `${keepnetText()} · ${progress.catches.length} prise${progress.catches.length > 1 ? 's' : ''} · valeur au cours du jour (${fmtIndex(progress.market.index)}) : ` +
     `${fmtNum(keepnetValue())} ${coinImg()}. Vendez-les à ${escapeHtml(NPC_BY_ID.fish.name)}, à la poissonnerie du village (touche V). ` +
-    `Un meilleur bateau agrandit la bourriche.`;
+    `Plus une prise est grande, plus elle prend de place. Un meilleur bateau agrandit la bourriche.`;
   renderCatchList($('fish-list'), false);
 }
 
@@ -5337,9 +5538,8 @@ function renderSheetMain() {
     ['Plus lourde prise', best],
     ['Entrées du carnet', `${known} / ${dexTotal()}`],
     ['section', `Village (${VILLAGE_NAME})`],
-    ['Bourriche', `${progress.catches.length} / ${keepnetSize()} prises · ${fmtNum(keepnetValue())} ${coinImg()}`],
+    ['Bourriche', `${keepnetText()} · ${fmtNum(keepnetValue())} ${coinImg()}`],
     ['Prises vendues', fmtNum(st.fishSold || 0)],
-    ['Prises relâchées (bourriche pleine)', fmtNum(st.released || 0)],
     ['Compte en banque', `${fmtNum(progress.bank)} ${coinImg()}`],
     ['Intérêts reçus', `${fmtNum(st.interest || 0)} ${coinImg()}`],
     ['Cours du poisson', fmtIndex(progress.market.index)],
@@ -5411,7 +5611,7 @@ function crateStatus(p) {
   const n = p.contents.length;
   const cap = potType(p).capacity;
   return potFull(p)
-    ? `${n} / ${cap} prises · <b>Pleine !</b>`
+    ? `${n} / ${cap} prises · <b>Pleine !</b>${potType(p).auto ? ' En attente de place dans la bourriche.' : ''}`
     : `${n} / ${cap} prises · prochaine dans ~${fmtDuration((p.nextAt - Date.now()) / 1000)}`;
 }
 
@@ -5419,6 +5619,7 @@ function renderCrates() {
   const baits = BAITS.filter((b) => b.pack === 0 || progress.baits[b.id] > 0);
   const n = potSlotCount();
   assignCrateDefaults();                             // meilleure caisse disponible par défaut
+  syncCollectAll();
   $('crates-hint').textContent = `${n} caisse${n > 1 ? 's' : ''} à l'eau au maximum avec votre bateau (une par niveau de bateau).`;
   $('crates-list').innerHTML = progress.pots.map((p, i) => {
     // emplacement pas encore débloqué (et vide) : on montre ce qu'il faut pour l'ouvrir
@@ -5527,7 +5728,15 @@ function sellPot(typeId) {
 const crateMsg = (txt) => { $('crates-msg').textContent = txt; };
 
 // Mise à jour légère (chaque seconde) sans tout reconstruire, pour ne pas fermer les listes déroulantes
+const filledPots = () => progress.pots.flatMap((p, i) => (p?.contents.length ? [i] : []));
+function syncCollectAll() {
+  const n = filledPots().length;
+  $('crates-all').disabled = !n;
+  $('crates-all').textContent = `Tout relever${n ? ` (${n})` : ''}`;
+}
+$('crates-all').addEventListener('click', () => { crateMsg(''); collectPots(filledPots()); });
 function refreshCrateStatus() {
+  syncCollectAll();
   progress.pots.forEach((p, i) => {
     if (!p || !$(`crate-status-${i}`)) return;
     $(`crate-status-${i}`).innerHTML = crateStatus(p);
@@ -5572,7 +5781,7 @@ $('crates-list').addEventListener('click', (e) => {
     }
   } else if (b.dataset.collect) {
     crateMsg('');
-    collectPot(+b.dataset.collect);
+    collectPots([+b.dataset.collect]);
   } else if (b.dataset.sellPot) {
     const id = b.dataset.sellPot;
     if (crateSellConfirm !== id) {                   // premier clic : demande de confirmation
@@ -5588,22 +5797,20 @@ $('crates-list').addEventListener('click', (e) => {
 });
 
 // ---------------------------------------------------------------------------
-// Récapitulatif d'une caisse relevée
+// Récapitulatif des caisses relevées
 // ---------------------------------------------------------------------------
 let potCanvases = [];
 
 function renderPotRecap() {
-  const lp = lastPot;
-  const t = POT_BY_ID[lp.type];
+  const lp = lastLift;
   const priced = (r) => Math.round((r.money * progress.market.index) / MARKET.base);
-  const total = lp.results.reduce((s, r) => s + (r.stored ? priced(r) : 0), 0);
-  const released = lp.results.filter((r) => !r.stored).length;
-  $('pot-title').textContent = `Relevé : ${t.name}`;
-  $('pot-items').hidden = !lp.drops?.length && !lp.part;
-  $('pot-items').innerHTML = (lp.part ? `<div class="cc-loot cc-part">${partHtml(lp.part)}</div>` : '') +
-    (lp.drops || []).map((d) => `<div class="cc-loot">${dropHtml(d)}</div>`).join('');
+  const total = lp.results.reduce((s, r) => s + priced(r), 0);
+  $('pot-title').textContent = lp.pots.length > 1 ? `Relevé de ${lp.pots.length} caisses (${lp.results.length} prises)` : `Relevé : ${POT_BY_ID[lp.pots[0].type].name}`;
+  $('pot-items').hidden = !lp.drops.length && !lp.parts.length;
+  $('pot-items').innerHTML = lp.parts.map((p) => `<div class="cc-loot cc-part">${partHtml(p)}</div>`).join('') +
+    lp.drops.map((d) => `<div class="cc-loot">${dropHtml(d)}</div>`).join('');
   $('pot-total').innerHTML = lp.results.length
-    ? `Dans la bourriche : ${fmtNum(total)} ${coinImg()}${released ? ` <small>(${released} relâché${released > 1 ? 's' : ''} : bourriche pleine)</small>` : ''}` : '';
+    ? `Dans la bourriche : ${fmtNum(total)} ${coinImg()}${lp.left ? ` <small>(pleine : ${lp.left} caisse${lp.left > 1 ? 's restent' : ' reste'} à l'eau)</small>` : ''}` : '';
   $('pot-list').innerHTML = lp.results.length
     ? lp.results.map((r, k) => {
       const badges = [r.newSpecies && 'Nouvelle entrée !', r.sizeRecord && 'Record de taille !', r.weightRecord && 'Record de poids !'].filter(Boolean);
@@ -5613,7 +5820,7 @@ function renderPotRecap() {
           <div class="info"><b>${fishName(r.cr, r.abom)}</b>
             <small>${r.abom ? 'Abomination · ' : ''}${RARITIES[r.cr.tier].name} — ${fmtCm(r.size)} · ${fmtKg(r.weight)}</small>
             ${badges.length ? `<span class="eff">${badges.join(' · ')}</span>` : ''}</div>
-          <div class="money">${r.stored ? `${fmtNum(priced(r))} ${coinImg()}` : '<small>relâché</small>'}</div>
+          <div class="money">${fmtNum(priced(r))} ${coinImg()}</div>
         </div>`;
     }).join('')
     : `<p class="pot-empty">La caisse est vide… Laissez-la plus longtemps dans l'eau.</p>`;
@@ -5621,16 +5828,16 @@ function renderPotRecap() {
     const r = lp.results[+cv.dataset.k];
     return { cv, f: r.cr, abom: r.abom };
   });
-  const baitOk = lp.bait === 'pain' || progress.baits[lp.bait] > 0;
   const btn = $('pot-redeploy');
-  btn.disabled = !!progress.pots[lp.slot] || potsAvailable(lp.type) <= 0 || lp.slot >= potSlotCount();
-  btn.textContent = `Remettre à l'eau (${baitOk ? BAIT_BY_ID[lp.bait].name : 'Mie de pain'})`;
+  btn.disabled = !lp.pots.some((p) => !progress.pots[p.slot] && potsAvailable(p.type) > 0 && p.slot < potSlotCount());
+  const bait1 = lp.pots[0].bait;
+  btn.textContent = lp.pots.length > 1 ? 'Tout remettre à l\'eau (mêmes appâts)'
+    : `Remettre à l'eau (${progress.baits[bait1] > 0 ? BAIT_BY_ID[bait1].name : 'Mie de pain'})`;
 }
 
 $('pot-redeploy').addEventListener('click', () => {
-  const lp = lastPot;
-  const baitId = lp.bait === 'pain' || progress.baits[lp.bait] > 0 ? lp.bait : 'pain';
-  if (deployPot(lp.slot, lp.type, baitId)) closePanel();
+  // filter et non some : toutes les caisses doivent repartir (appât épuisé : mie de pain, voir takeBait)
+  if (lastLift.pots.filter((p) => deployPot(p.slot, p.type, p.bait)).length) closePanel();
 });
 // Caisse relevée sans être remise à l'eau : on revient à la gestion des caisses (bouton, Échap,
 // clic à côté), pour en poser une autre ou changer d'appât
@@ -6202,10 +6409,19 @@ $('cloud-resume-open').addEventListener('click', () => {
   if (!$('cloud-resume').hidden) $('cloud-name').focus();
 });
 
-async function cloudLoadFromForm() {
+// Menu principal : appareil déjà lié, la partie est cherchée tout de suite ; sinon on demande pseudo et clé
+$('btn-cloud').hidden = !cloudOn();
+$('btn-cloud').addEventListener('click', () => {
+  openPanel('options');
+  $('cloud-resume').hidden = !!cloud.link;
+  $('cloud-box').scrollIntoView();
+  if (cloud.link) cloudLoadFromForm(cloud.link); else $('cloud-name').focus();
+});
+
+async function cloudLoadFromForm(link = null) {
   if (cloud.busy) return;
-  const name = $('cloud-name').value.normalize('NFC').trim();
-  const key = normKey($('cloud-keyin').value);
+  const name = link ? link.name : $('cloud-name').value.normalize('NFC').trim();
+  const key = link ? link.key : normKey($('cloud-keyin').value);
   if (!LB_NAME_RE.test(name)) { cloudMsg('Pseudo invalide.'); return; }
   if (!key) { cloudMsg('Clé invalide : elle ressemble à LAC-XXXXX-XXXXX-XXXXX-XXXXX.'); return; }
   cloud.busy = true;
@@ -6221,6 +6437,7 @@ async function cloudLoadFromForm() {
     $('save-summary').textContent = `Partie en ligne trouvée (envoyée le ${fmtWhen(vInt(r.updatedAt, 1e14))}) : ${saveSummary(save)}. Elle remplacera la partie de ce navigateur.`;
     $('save-confirm').hidden = false;
     $('cloud-resume').hidden = true;
+    $('save-confirm').scrollIntoView({ block: 'center' });   // au-dessus du formulaire, sinon hors de vue
     $('cloud-keyin').value = '';
     cloudMsg('');
   } catch (e) {
@@ -6432,7 +6649,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (inGame && (game.state === 'idle' || game.state === 'waiting')) {
     const i = potAt(e.clientX, e.clientY);
     if (i >= 0) {
-      if (progress.pots[i].contents.length) collectPot(i);
+      if (progress.pots[i].contents.length) collectPots([i]);
       else openPanel('crates');
       return;
     }
@@ -6504,6 +6721,7 @@ window.addEventListener('keydown', (e) => {
     if (e.code === 'ArrowLeft') turnTo(spread - 1);
     if (e.code === 'ArrowRight') turnTo(spread + 1);
   }
+  if (openPanelName === 'trophies' && ['ArrowLeft', 'ArrowRight'].includes(e.code)) turnTrophies(e.code === 'ArrowLeft' ? -1 : 1);
   if (e.code === 'KeyI') {
     if (openPanelName === 'sheet' && sheetTab === 'inv') closePanel();
     else { sheetTab = 'inv'; if (openPanelName === 'sheet') renderSheet(); else openPanel('sheet'); }
@@ -6575,7 +6793,7 @@ $('now-playing').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !
 // Morceau du mode automatique : il suit ce qui se passe dans le jeu
 function musicContext() {
   if (!inGame) return 'calm';
-  if (['village', 'talk', 'bank', 'fishmonger', 'shop'].includes(openPanelName)) return 'village';
+  if (['village', 'talk', 'bank', 'fishmonger', 'shop', 'trophies'].includes(openPanelName)) return 'village';
   if (openPanelName === 'curses' || corruption() >= 0.6) return 'abysses';
   if (isNight()) return 'nuit';
   if (['pluie', 'orage'].includes(weather().id)) return 'pluie';

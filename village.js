@@ -14,16 +14,26 @@ const MARKET = { base: 100, min: 40, max: 250, vol: 0.08, revert: 0.12, history:
 // Banque : 0,4 % par jour au cours de 100, proportionnel au cours, plafonné par jour
 const BANK = { rate: 0.004, maxInterest: 5000 };
 const bankRate = (index) => (BANK.rate * index) / 100;
-// Bourriche (poissons gardés pour la vente) : la cale grandit avec le bateau
-const keepnetCap = (boatLevel) => 20 + (boatLevel - 1) * 20;
+// Bourriche (poissons gardés pour la vente) : elle se remplit selon la taille des prises, en cm, et
+// grandit avec le bateau. Une petite prise occupe au moins CATCH_MIN_CM (borne aussi leur nombre).
+const KEEPNET_CM = [1000, 2500, 4000, 6000, 8000];
+const CATCH_MIN_CM = 20;
+const keepnetCap = (boatLevel) => KEEPNET_CM[boatLevel - 1];
 // Bric-à-brac : stock d'objets renouvelé chaque jour, plus fourni et plus rare avec le bateau
 const BRIC = { markup: 3 };
 const bricStockSize = (boatLevel) => 2 + boatLevel * 2;          // 4 → 12 objets
 const bricMaxTier = (boatLevel) => Math.min(4, boatLevel);       // rareté maximale proposée
 const bricPrice = (it) => itemValue(it) * BRIC.markup;
 
+// Grand-père : il apprend à pêcher au joueur (tutoriel) et tient la salle des trophées (portrait : character.js)
+const GRANDPA = {
+  id: 'papi', name: 'Papi Émile', role: 'Grand-père',
+  look: { sex: 'homme', skin: '#f2c497', hair: 'court', hairColor: '#e8e8e8', beard: 'barbe', hat: 'bob', hatColor: '#6a8a3a', shirtStyle: 'carreaux', shirt: '#a84a2a', pants: '#5a4a3a' },
+};
+
 // ===========================================================================
-// Habitants. intro : présentation à la première visite ; greet : salutations ensuite.
+// Habitants. intro : présentation à la première visite ; greet : salutations ensuite ;
+// greetDark : salutations en plus quand le lac se corrompt.
 // Dans les textes, {nom} est remplacé par le nom du personnage.
 // look : apparence (voir character.js) utilisée pour le portrait ; la sorcière a son icône.
 // ===========================================================================
@@ -43,6 +53,10 @@ const NPCS = [
       "Pose ça sur l'étal, je sors la balance.",
       "Ça sent bon le lac, tout ça. Bon… surtout le lac.",
     ],
+    greetDark: [
+      "Hier, une de tes prises a cligné de l'œil sur l'étal. Je l'ai vendue quand même. Plus cher.",
+      'Mon père refusait tout ce qui venait du milieu du lac. Moi, {nom}, j\'ai un loyer.',
+    ],
   },
   {
     id: 'bank', name: 'Augustin Lescale', role: 'Banquier', building: 'Banque',
@@ -59,6 +73,10 @@ const NPCS = [
       "Le cours du jour est au tableau. Le poisson, c'est de l'or qui nage.",
       "Prenez votre temps. L'argent, lui, n'est jamais pressé.",
     ],
+    greetDark: [
+      "Cette banque est plus ancienne que le village, {nom}. Personne n'a jamais su me dire pour qui on l'a bâtie.",
+      "Un client dépose chaque nuit des pièces mouillées. Je n'ai jamais vu son visage. Son compte est excellent.",
+    ],
   },
   {
     id: 'bric', name: 'Josette Fatras', role: 'Brocanteuse', building: 'Bric-à-brac',
@@ -73,6 +91,10 @@ const NPCS = [
       "Tout est à vendre. Sauf le chat. Le chat n'est pas à vendre.",
       'Fouillez, fouillez, il y a des merveilles sous la poussière.',
       "Celui-là ? Je l'ai trouvé dans une épave. Il est presque propre.",
+    ],
+    greetDark: [
+      "Cette nuit, toutes les horloges de la boutique se sont arrêtées. Sauf une. Elle recule.",
+      'Le chat ne quitte plus la fenêtre. Il regarde le lac. Et je crois que le lac le regarde aussi.',
     ],
   },
   {
@@ -90,6 +112,28 @@ const NPCS = [
       "Je t'ai mis de côté de quoi bricoler.",
       "Le lac use les coques plus vite qu'avant. Bizarre, ça.",
     ],
+    greetDark: [
+      "J'ai gratté ta coque ce matin. Il y avait des traces de doigts. Côté eau.",
+      'Le lac fait trente mètres de fond, {nom}. Ma sonde en a déroulé trois cents. Elle est remontée sèche.',
+    ],
+  },
+  {
+    ...GRANDPA, building: 'Chez Papi Émile',
+    intro: [
+      'Te voilà, {nom} ! Entre, entre, et essuie tes bottes. Enfin… essuie-les un peu.',
+      "J'ai décroché mes vieux cadres pour te faire de la place. Ta plus grosse prise de chaque espèce aura son cadre au mur. Bats ton record, et je change le cadre !",
+      "Et j'ai glissé mon journal dans ton carnet. Il manque des pages : le lac les a prises. Il te les rendra, petit à petit… s'il t'aime bien.",
+    ],
+    greet: [
+      'Assieds-toi, {nom}. Le café est chaud, et les murs ont des choses à raconter.',
+      'Tu vois ce clou, là ? Il attend ta prochaine prise.',
+      "Ta grand-mère aurait râlé pour les trous dans le mur. Et puis elle aurait adoré.",
+      "Un trophée, ça ne sert pas à se vanter. Ça sert à se souvenir. Bon… et à se vanter un peu.",
+    ],
+    greetDark: [
+      'Ces bêtes-là, le soir, je les tourne face au mur. Le matin, elles me regardent de nouveau.',
+      "Le lac s'assombrit. J'ai déjà vu ça une fois. Continue de pêcher, {nom}. Surtout, continue.",
+    ],
   },
   {
     id: 'witch', name: WITCH.name, role: 'Sorcière', building: 'Cabane de la sorcière', icon: 'witch',
@@ -104,6 +148,37 @@ const NPCS = [
 const NPC_BY_ID = Object.fromEntries(NPCS.map((n) => [n.id, n]));
 
 // ===========================================================================
+// Journal de Papi Émile (section « Journal » du carnet). test : ce qui rend la page, lu dans la
+// partie elle-même (rien de plus à sauvegarder) ; hint : indice affiché tant que la page manque.
+// ===========================================================================
+const LORE = [
+  { title: 'La barque', hint: '', test: () => true,
+    text: "Mon père l'a construite l'été de mes sept ans, avec le bois d'un chêne tombé dans l'eau. Il disait qu'un arbre qui a choisi le lac ne coule jamais. Elle prend un peu l'eau, c'est vrai. Mais en soixante ans, elle m'a toujours ramené au ponton. Même la nuit où je ne ramais plus." },
+  { title: 'Un drôle de nom', hint: 'Gaston sait peut-être quelque chose. Vendez-lui une prise.', test: (p) => p.stats.fishSold >= 1,
+    text: "Sur les plus vieilles cartes, le lac n'a pas de nom. Juste un blanc, et deux mots : « laissez dormir ». Ce sont les fondateurs de Saint-Aubin qui l'ont appelé Lac Tranquille. On croit que c'est une description. Mon grand-père à moi disait que c'était une prière." },
+  { title: 'Odette', hint: 'Pêchez 25 poissons.', test: (p) => p.stats.caught >= 25,
+    text: "Ta grand-mère tricotait des mitaines pour tout le village. Le dimanche, elle venait pêcher avec moi, et elle parlait au lac comme à un voisin un peu sourd. « Il s'ennuie, Émile, disait-elle. Il faut lui tenir compagnie. » J'ai longtemps cru qu'elle plaisantait." },
+  { title: 'Le passeur', hint: 'Il faut un meilleur bateau pour aller voir l\'autre rive.', test: (p) => p.boat.level >= 2,
+    text: "Avant la route, un homme faisait traverser le lac. Un soir de brouillard, il a embarqué un client que personne ne connaissait, très grand, trempé de la tête aux pieds. Au matin, le bac était amarré sur l'autre rive. Les bottes du passeur étaient dedans, bien rangées. Le client avait payé d'avance." },
+  { title: 'Ce qui marche au fond', hint: 'Relevez 10 crustacés.', test: (p) => p.stats.crusts >= 10,
+    text: "J'ai posé des casiers toute ma vie. Les crabes arrivent toujours du même côté : celui du large. Un jour, j'ai compris qu'ils ne venaient pas vers l'appât. Ils s'éloignaient de quelque chose." },
+  { title: 'La première chose', hint: 'Certaines prises vous regardent.', test: (p) => p.stats.aboms >= 1,
+    text: "J'avais vingt ans. C'était un gardon, un simple gardon, et il m'a regardé. Je l'ai remis à l'eau et je n'ai rien dit à personne. Le lendemain, au café, le vieux Maquereau m'a servi un verre sans que je demande. « Toi aussi, alors. » On n'en a plus jamais parlé." },
+  { title: 'La dame des brumes', hint: 'Une cabane aux volets clos, au village.', test: (p) => p.met.witch === true,
+    text: "Morgane était déjà vieille quand j'étais petit. Elle n'a pas pris une ride depuis. On l'appelle sorcière, mais c'est elle qui a planté les roseaux, posé les bouées et sonné la cloche les nuits d'orage. Elle ne jette pas de sorts au village. Elle rembourse une dette." },
+  { title: 'Trois étoiles', hint: 'Pêchez un poisson légendaire.', test: (p) => FISH.some((f) => f.tier === 4 && (p.dex[f.id] || p.dex[`${f.id}:abom`])),
+    text: "Odette connaissait toutes les étoiles. Une nuit d'août, elle a posé sa canne : « Il en manque trois. » Nous avons compté jusqu'à l'aube. Depuis, je regarde l'eau plutôt que le ciel. Elles y sont encore, tout au fond. Certains soirs, elles bougent." },
+  { title: 'La cloche', hint: 'Remontez 15 abominations.', test: (p) => p.stats.aboms >= 15,
+    text: "On raconte qu'il y avait une église, avant le lac. C'est faux : il y a toujours eu le lac. Mais il y a bien une cloche. Elle sonne sous l'eau, un coup pour chaque chose qu'on remonte. Quelqu'un, en bas, tient les comptes." },
+  { title: 'Les petits', hint: 'Au fond d\'une caisse, quelque chose gazouille.', test: (p) => !!(p.dex.bebe || p.dex['bebe:abom']),
+    text: "Ils sont mignons, pas vrai ? Des yeux comme des soucoupes, des tentacules pas plus longs que le doigt. Le premier que j'ai pris m'a serré le pouce. Je l'ai reposé dans l'eau, très doucement. On ne garde pas l'enfant de quelqu'un qui dort juste en dessous." },
+  { title: 'La promesse', hint: 'Remontez 30 abominations.', test: (p) => p.stats.aboms >= 30,
+    text: "Voilà ce que j'aurais dû te dire au ponton. Tant que quelqu'un pêche ici, une ligne à l'eau, sans se presser, Il rêve de bouchons rouges et de matins calmes. Le jour où plus personne ne pêchera, Il rêvera d'autre chose. J'étais fatigué, {nom}. J'ai demandé au lac de te faire revenir. Il a dit oui tout de suite. C'est ce qui m'inquiète." },
+  { title: 'Le Grand Rêveur', hint: 'Celui qui dort sous le lac connaît la dernière page.', test: (p) => p.stats.cthulhu >= 1,
+    text: "Moi aussi, je l'ai eu au bout de ma ligne. Trois fois il a tiré, trois fois j'ai tenu. Quand il a ouvert les yeux, il n'était pas en colère. Il avait l'air de quelqu'un qu'on tire d'une bonne sieste. J'ai coupé le fil, et je lui ai demandé pardon. La page suivante est blanche. C'est à toi de l'écrire." },
+];
+
+// ===========================================================================
 // Plan du village (480×270). Les zones servent aussi à placer les boutons cliquables.
 // ===========================================================================
 const VILLAGE_SPOTS = [
@@ -112,10 +187,11 @@ const VILLAGE_SPOTS = [
   { npc: 'fish',  x: 346, y: 20,  w: 108, h: 82 },
   { npc: 'witch', x: 28,  y: 128, w: 92,  h: 78 },
   { npc: 'yard',  x: 314, y: 124, w: 124, h: 90 },
+  { npc: 'papi',  x: 140, y: 146, w: 52,  h: 62 },
 ];
 // Éléments animés du plan (dessinés par game.js à chaque image) : fumées, lampadaires, fontaine, lac
 const VILLAGE_FX = {
-  smoke: [{ x: 106, y: 18, col: '#d8dce0' }, { x: 214, y: 18, col: '#d8dce0' }, { x: 88, y: 130, col: '#b07ad8' }, { x: 410, y: 128, col: '#c8ccd0' }],
+  smoke: [{ x: 106, y: 18, col: '#d8dce0' }, { x: 214, y: 18, col: '#d8dce0' }, { x: 88, y: 130, col: '#b07ad8' }, { x: 410, y: 128, col: '#c8ccd0' }, { x: 178, y: 142, col: '#d8dce0' }],
   lamps: [{ x: 128, y: 92 }, { x: 350, y: 92 }, { x: 196, y: 150 }, { x: 284, y: 150 }],
   fountain: { x: 240, y: 168 },
   waterY: 224,
@@ -140,12 +216,6 @@ const INTRO_SCENES = [
 // ===========================================================================
 // Tutoriels
 // ===========================================================================
-// Grand-père : il apprend à pêcher au joueur au début d'une nouvelle partie (portrait : character.js)
-const GRANDPA = {
-  id: 'papi', name: 'Papi Émile', role: 'Grand-père',
-  look: { sex: 'homme', skin: '#f2c497', hair: 'court', hairColor: '#e8e8e8', beard: 'barbe', hat: 'bob', hatColor: '#6a8a3a', shirtStyle: 'carreaux', shirt: '#a84a2a', pants: '#5a4a3a' },
-};
-
 // Pêche d'entraînement, étape par étape. until : ce qui fait passer à l'étape suivante
 //   'next' (bouton Suivant), 'cast' (ligne à l'eau), 'bite' (ça mord), 'hook' (poisson ferré),
 //   'landed' (poisson sorti de l'eau).
@@ -490,6 +560,14 @@ function buildVillageArt() {
   pxRect(c, 136, 132, 3, 26, VPAL.out); pxRect(c, 137, 132, 1, 25, '#6a5a5a');              // arbre mort
   pxLine(c, 137, 140, 128, 132, '#4a3a3a'); pxLine(c, 137, 146, 146, 136, '#4a3a3a'); pxLine(c, 133, 136, 130, 128, '#4a3a3a');
 
+  // --- chez Papi Émile : petite maison de pêcheur, un poisson en enseigne
+  vHouse(c, 144, 154, 44, 50, {
+    roof: '#6a8a3a', wall: '#f0e2c4', door: '#a84a2a', windows: [], chimney: 30,
+    signCol: '#5e3a1e', sign: (cc, sx, sy) => {
+      pxEllipse(cc, sx + 14, sy + 5, 6, 3, '#f5d04a'); pxRect(cc, sx + 5, sy + 3, 3, 5, '#c8962e'); pxRect(cc, sx + 17, sy + 4, 1, 1, '#1e140c');
+    },
+  });
+
   // --- le chantier naval : grand hangar ouvert sur le lac, coque sur cale, planches et ancre
   vHouse(c, 320, 136, 112, 72, {
     roof: '#a64c2c', wall: '#c08a52', door: '#3a2a20', windows: [8, 92], chimney: 82, chimneyCol: '#8a8a90',
@@ -518,6 +596,40 @@ function buildVillageArt() {
     pxEllipse(c, lx, ly, 5, 3, '#2f7a3a'); pxEllipse(c, lx - 1, ly - 1, 4, 2, '#4caa4a'); pxRect(c, lx + 1, ly - 2, 2, 2, '#f0a0c0');
   }
   return cv;
+}
+
+// La salle des trophées de Papi Émile : lambris, plancher, tapis et poêle. Les cadres sont posés
+// ensuite aux emplacements TROPHY_SPOTS (renderTrophies, game.js).
+const TROPHY_SPOTS = Array.from({ length: 8 }, (_, i) => ({ x: 20 + (i % 4) * 114, y: 10 + Math.floor(i / 4) * 97, w: 98, h: 68 }));
+function buildTrophyRoom() {
+  const cv = makeCanvas(480, 270);
+  const c = cv.getContext('2d');
+  pxRect(c, 0, 0, 480, 206, '#7a5230');
+  for (let x = 0; x < 480; x += 24) { pxRect(c, x, 0, 1, 206, '#5e3e22'); pxRect(c, x + 1, 0, 1, 206, '#8e6238'); }
+  pxRect(c, 0, 0, 480, 4, '#4a2e17');
+  pxRect(c, 0, 200, 480, 6, '#4a2e17'); pxRect(c, 0, 200, 480, 1, '#a0703e');           // plinthe
+  for (let y = 206; y < 270; y += 9) {                                                   // plancher
+    pxRect(c, 0, y, 480, 9, (y / 9) % 2 ? '#a8713e' : '#9c6838');
+    pxRect(c, 0, y, 480, 1, '#7a4e28');
+    for (let x = (y * 7) % 60; x < 480; x += 74) pxRect(c, x, y, 1, 9, '#7a4e28');
+  }
+  pxEllipse(c, 250, 242, 112, 20, '#7a2a2a'); pxEllipse(c, 250, 242, 106, 17, '#b0423a');  // tapis
+  pxEllipse(c, 250, 242, 90, 12, '#d8a04a'); pxEllipse(c, 250, 242, 86, 10, '#b0423a');
+  shadow(c, 414, 254, 46, 5);                                                            // poêle à bois
+  oRect(c, 414, 216, 38, 38, '#3a3a44'); pxRect(c, 414, 216, 38, 3, '#5a5a66');
+  oRect(c, 422, 226, 22, 16, '#1e1410'); pxRect(c, 424, 234, 18, 7, '#e0742a'); pxRect(c, 428, 230, 9, 8, '#ffc04a');
+  for (const x of [416, 446]) pxRect(c, x, 254, 4, 5, '#2a2a32');
+  shadow(c, 26, 256, 44, 5);                                                             // fauteuil
+  oRect(c, 28, 214, 36, 26, '#4a6a3a'); oRect(c, 24, 232, 44, 22, '#5e8448'); pxRect(c, 24, 232, 44, 3, '#7aa05e');
+  return cv;
+}
+// gold : cadre doré (plus lourde prise de la partie) ; dark : fond violet des abominations
+function drawTrophyFrame(c, s, gold, dark) {
+  pxRect(c, s.x + 3, s.y + 4, s.w, s.h, '#3e2712');
+  oRect(c, s.x, s.y, s.w, s.h, gold ? '#e0b030' : '#a8743e');
+  pxRect(c, s.x, s.y, s.w, 1, gold ? '#fff0a0' : '#d8a468');
+  pxRect(c, s.x + 3, s.y + 3, s.w - 6, s.h - 6, gold ? '#a87818' : '#5e3e1e');
+  pxRect(c, s.x + 4, s.y + 4, s.w - 8, s.h - 8, dark ? '#b8a4c4' : '#e8dcbc');
 }
 
 function vTree(c, x, y, r = 9) {

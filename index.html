@@ -16,9 +16,9 @@
   <!-- Version du jeu : identique à GAME_VERSION (game.js) et au « ?v= » des fichiers ci-dessous.
        Le « ?v= » change à chaque version : le navigateur recharge alors styles et scripts au lieu
        de garder d'anciennes copies en cache (GitHub Pages : cache de 10 minutes). -->
-  <meta name="game-version" content="1.7.1">
+  <meta name="game-version" content="1.8.0">
   <title>Lac Tranquille</title>
-  <link rel="stylesheet" href="style.css?v=1.7.1">
+  <link rel="stylesheet" href="style.css?v=1.8.0">
 </head>
 <body>
   <!-- Téléphone tenu à la verticale (affiché par style.css uniquement) -->
@@ -118,6 +118,7 @@
       <p class="subtitle">Un bateau, une canne, et tout le temps du monde.</p>
       <button class="menu-item" id="btn-continue">Continuer</button>
       <button class="menu-item" id="btn-new">Nouvelle partie</button>
+      <button class="menu-item" id="btn-cloud" hidden>Charger depuis le cloud</button>
       <button class="menu-item" id="btn-leaderboard">Classement</button>
       <button class="menu-item" id="btn-options">Options</button>
       <p id="save-info"></p>
@@ -126,6 +127,8 @@
         <h3 id="news-title"></h3>
         <ul id="news-list"></ul>
         <a class="news-link" href="https://github.com/socrux/Lac_tranquille/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Toutes les notes de version ›</a>
+        <!-- simple lien vers un formulaire prérempli (aucune requête du jeu ; il faut un compte GitHub) -->
+        <a class="news-link" href="https://github.com/socrux/Lac_tranquille/issues/new?title=Mon%20avis%20sur%20le%20jeu&amp;body=Ce%20que%20j%27aime%20%3A%0A%0A%0ACe%20qui%20me%20g%C3%AAne%20%3A%0A%0A%0AMes%20id%C3%A9es%20%3A%0A" target="_blank" rel="noopener noreferrer">Donner mon avis ›</a>
       </aside>
     </div>
 
@@ -141,6 +144,7 @@
           <button class="btn" data-section="crust">Crustacés</button>
           <button class="btn" data-section="items">Objets</button>
           <button class="btn" data-section="acc">Accessoires</button>
+          <button class="btn" data-section="lore">Journal</button>
           <span class="nav-sep"></span>
           <button class="btn" id="book-prev">‹ Précédent</button>
           <span id="book-pos"></span>
@@ -252,10 +256,12 @@
       <div id="panel-crates" class="panel-wrap panel box" hidden>
         <header>
           <h2><img data-icon="crate" alt="">Caisses à crustacés</h2>
-          <button class="btn close" data-close>Fermer</button>
+          <button class="btn close" id="crates-all">Tout relever</button>
+          <button class="btn" data-close>Fermer</button>
         </header>
         <p class="panel-hint"><span id="crates-hint"></span> Elles se remplissent avec le temps, même jeu fermé.
-          Une caisse pleine affiche un « ! » : appuyez sur la caisse dans le lac pour la relever.</p>
+          Une caisse pleine affiche un « ! » : appuyez sur la caisse dans le lac pour la relever. Une caisse automatique
+          se vide toute seule dans la bourriche.</p>
         <p class="crates-msg" id="crates-msg" aria-live="polite"></p>
         <div id="crates-list" class="crates"></div>
       </div>
@@ -347,6 +353,26 @@
         <div class="fm-foot">
           <span id="fm-total"></span>
           <button class="btn" id="fm-sell-all">Tout vendre</button>
+        </div>
+      </div>
+
+      <!-- Salle des trophées (Papi Émile) -->
+      <div id="panel-trophies" class="panel-wrap panel box" hidden>
+        <header>
+          <h2><img data-icon="trophy" alt="">Salle des trophées</h2>
+          <div class="money" id="trophy-count"></div>
+          <button class="btn close" data-open="village">‹ Village</button>
+          <button class="btn" data-close>Fermer</button>
+        </header>
+        <div class="npc-bar" id="trophy-npc"></div>
+        <div class="village-map">
+          <canvas id="trophy-canvas" class="px" width="480" height="270"></canvas>
+          <div id="trophy-labels"></div>
+          <div class="trophy-nav">
+            <button class="btn" id="trophy-prev" title="Salle précédente (flèche gauche)">‹</button>
+            <span id="trophy-title" aria-live="polite"></span>
+            <button class="btn" id="trophy-next" title="Salle suivante (flèche droite)">›</button>
+          </div>
         </div>
       </div>
 
@@ -502,11 +528,11 @@
     </div>
   </div>
 
-  <script src="audio.js?v=1.7.1"></script>
-  <script src="pixel.js?v=1.7.1"></script>
-  <script src="world.js?v=1.7.1"></script>
-  <script src="character.js?v=1.7.1"></script>
-  <script src="village.js?v=1.7.1"></script>
-  <script src="game.js?v=1.7.1"></script>
+  <script src="audio.js?v=1.8.0"></script>
+  <script src="pixel.js?v=1.8.0"></script>
+  <script src="world.js?v=1.8.0"></script>
+  <script src="character.js?v=1.8.0"></script>
+  <script src="village.js?v=1.8.0"></script>
+  <script src="game.js?v=1.8.0"></script>
 </body>
 </html>

@@ -45,12 +45,12 @@ lac où votre grand-père vous a appris à pêcher. Papi Émile vous attend au p
 - **Pêchez** : visez un endroit du lac, attendez que le bouchon plonge, ferrez, puis gardez le
   poisson dans la barre verte pour le remonter.
 - **Complétez le carnet** : poissons, crustacés, objets et accessoires. Et leurs versions
-  *abominations*, quand le lac se corrompt.
-- **Équipez-vous** : cannes, appâts, 5 vêtements et 3 accessoires, trouvés sur les poissons, dans
+  *abominations*, quand le lac se corrompt. Le journal de Papi Émile y retrouve ses pages perdues.
+- **Équipez-vous** : cannes (chacune a sa spécialité), appâts, 5 vêtements et 3 accessoires, trouvés sur les poissons, dans
   les caisses ou chez la brocanteuse.
 - **Le village** : la poissonnerie (le prix du poisson suit un cours qui varie chaque jour), la
   banque et ses intérêts, le bric-à-brac, le chantier naval pour améliorer le bateau (5 niveaux),
-  et une sorcière qui vend des malédictions…
+  la salle des trophées de Papi Émile, et une sorcière qui vend des malédictions…
 - **Le lac vit** : jour et nuit, météo, bulles qui remontent à la surface (rareté et
   abominations ×2), caisses à crustacés qui se remplissent même jeu fermé.
 - **Le Grand Ancien** dort sous le lac. Plus vous remontez d'abominations, plus il se rapproche de
@@ -72,7 +72,7 @@ lac où votre grand-père vous a appris à pêcher. Papi Émile vous attend au p
 - **Automatique**, dans le navigateur, avec une copie de sécurité avant chaque mise à jour du jeu.
 - **En ligne (facultatif)** : le jeu vous la propose au début. Vous recevez une **clé
   personnelle** (`LAC-XXXXX-XXXXX-XXXXX-XXXXX`) qui permet de reprendre votre partie sur n'importe
-  quel appareil, avec votre pseudo. Votre score apparaît alors au classement.
+  quel appareil, avec votre pseudo (**Charger depuis le cloud**, dans le menu). Votre score apparaît alors au classement.
 - **Export / import** en fichier, dans les Options.
 
 ---
@@ -94,12 +94,22 @@ lac où votre grand-père vous a appris à pêcher. Papi Émile vous attend au p
 ```bash
 # Le jeu : ouvrir index.html dans un navigateur (aucune installation)
 
+# Tests des règles du jeu (Node.js, sans dépendance)
+node tests/jeu.mjs
+
 # Tests du serveur (Node.js 22 ou plus, sans dépendance)
 node server/cloud-save/test.mjs
 ```
 
 Les conventions du projet (nommage, sauvegarde, sécurité, gestion des versions) sont décrites dans
 [`claude.md`](claude.md).
+
+---
+
+## 💬 Donner son avis
+
+Une idée, un bug, un avis ? [Écrivez-le ici](https://github.com/socrux/Lac_tranquille/issues/new)
+(compte GitHub nécessaire), ou passez par le lien « Donner mon avis » du menu.
 
 ---
 

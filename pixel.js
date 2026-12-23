@@ -708,6 +708,71 @@ const ABOM_STYLE = {
       for (const sd of [-1, 1]) eyeAt(c, ink, sd * 7, -H * 0.3, 2.8, blinkAt(t, sd + 3), '#ffd040', true);
     },
   },
+  // --- Cigale Stridente : des ailes de verre, et un chant qui se voit
+  cigale: {
+    body: '#4a5a3a', dark: '#26301c', glow: '#c0ff60',
+    pre(c, { L, H, t, ink }) {
+      c.fillStyle = ink('#b8e0c8');
+      for (const k of [0, 1]) ell(c, -L * 0.25, -H - 6 + k * 5, L * 0.55, 7, -0.35 + k * 0.2 + Math.sin(t * 30 + k) * 0.08);
+    },
+    post(c, { L, H, t, ink }) {
+      c.strokeStyle = ink('#d8ff80');
+      c.lineWidth = 2.5;
+      for (let k = 0; k < 3; k++) {
+        c.beginPath();
+        c.arc(L * 0.75, -H * 0.2, 9 + k * 8 + ((t * 20) % 8), -0.7, 0.7);
+        c.stroke();
+      }
+    },
+  },
+  // --- Langouste d'Outre-Ondes : ses antennes grésillent
+  langouste: {
+    body: '#5a2438', dark: '#30101e', glow: '#ff70a0',
+    post(c, { L, H, t, ink }) {
+      c.strokeStyle = ink('#ffd0e0');
+      c.lineWidth = 2;
+      for (let k = 0; k < 3; k++) {
+        const x = L * (0.75 + k * 0.28), y = -H * (1.6 - k * 0.35);
+        if (Math.sin(t * 9 + k * 2) > -0.3) line(c, [[x - 5, y - 6], [x + 1, y - 1], [x - 3, y + 1], [x + 4, y + 7]]);
+      }
+      for (let k = 0; k < 4; k++) eyeAt(c, ink, -L * 0.55 + k * L * 0.18, -1, 2.4, blinkAt(t, k), '#ff90b0', false);
+    },
+  },
+  // --- Limule d'Avant le Monde : sous le dôme, la première nuit
+  limule: {
+    body: '#22303a', dark: '#10181e', glow: '#60c0ff', noEye: true,
+    post(c, { L, H, t, ink }) {
+      c.fillStyle = ink('#05060e');
+      ell(c, L * 0.25, -H * 0.3, L * 0.36, H * 0.45);
+      c.fillStyle = ink('#cfe8ff');
+      for (let i = 0; i < 6; i++) {
+        if (Math.sin(t * 2 + i * 2) > -0.4) star4(c, L * (0.02 + ((i * 0.37) % 1) * 0.46), -H * (0.08 + ((i * 0.61) % 1) * 0.45), 2.4);
+      }
+      eyeAt(c, ink, L * 0.25, -H * 0.3, 4.5, blinkAt(t, 1), '#60c0ff', true);
+    },
+  },
+  // --- Le Briseur de Crânes : il a changé de collection
+  cocotier: {
+    body: '#3a2a22', dark: '#1e1410', claw: '#6a3a2a', glow: '#ff9040',
+    post(c, { W, H, ink }) {
+      c.fillStyle = ink('#e8dcc0');
+      for (const x of [-0.5, 0, 0.5]) {
+        ell(c, x * W, H * 0.35, 6.5, 6);
+        c.fillRect(x * W - 3.5, H * 0.35 + 4, 7, 4);
+      }
+      c.fillStyle = ink('#1a0e0a');
+      for (const x of [-0.5, 0, 0.5]) for (const sd of [-1, 1]) ell(c, x * W + sd * 2.6, H * 0.35, 1.7, 2);
+    },
+  },
+  // --- Le Petit Dernier : il a tous ses yeux, maintenant
+  bebe: {
+    body: '#4a2a6a', dark: '#2a1640', glow: '#ff60d0', noEye: true,
+    post(c, { t, ink }) {
+      for (const [i, [x, y, r]] of [[-11, -6, 6], [11, -6, 6], [0, -21, 5], [-17, -20, 3], [17, -20, 3]].entries()) {
+        eyeAt(c, ink, x, y, r, blinkAt(t, i), '#ff60d0', true);
+      }
+    },
+  },
 };
 
 function drawFishVector(c, f, { abom = false, silhouette = false, t = 0 } = {}) {
@@ -994,7 +1059,80 @@ function drawCthulhuVector(c, { silhouette = false, t = 0, rage = 0 } = {}) {
   c.restore();
 }
 
-// Crustacés : crabes (vus de face), écrevisses / homards / crevettes (vus de profil)
+// Limule (de profil) : dôme en fer à cheval, abdomen épineux, longue épine en guise de queue
+function drawLimule(c, { L, H, ink, body, dark }, silhouette, eye) {
+  c.strokeStyle = ink(dark);
+  c.lineWidth = 4;
+  line(c, [[-L * 0.5, 1], [-L * 1.35, -5]]);                     // telson
+  c.lineWidth = 3;
+  for (let k = 0; k < 5; k++) line(c, [[-L * 0.05 + k * 9, H * 0.3], [-L * 0.1 + k * 9, H * 0.85]]);
+  c.fillStyle = ink(dark);
+  for (let k = 0; k < 4; k++) tri(c, [-L * 0.3 - k * 7, 2], [-L * 0.38 - k * 7, H * 0.7], [-L * 0.42 - k * 7, 2]);
+  c.fillStyle = ink(body);
+  c.beginPath();                                                 // abdomen
+  c.ellipse(-L * 0.28, H * 0.2, L * 0.4, H * 0.75, 0, Math.PI, Math.PI * 2);
+  c.fill();
+  c.beginPath();                                                 // dôme
+  c.ellipse(L * 0.25, H * 0.3, L * 0.6, H * 1.25, 0, Math.PI, Math.PI * 2);
+  c.fill();
+  if (silhouette) return;
+  c.fillStyle = 'rgba(255, 255, 255, 0.25)';
+  ell(c, L * 0.3, -H * 0.55, L * 0.3, H * 0.2, 0.1);
+  c.fillStyle = dark;
+  c.fillRect(-L * 0.66, H * 0.2, L * 1.5, 3);
+  c.fillRect(-L * 0.2, -H * 0.4, 3, H * 0.6);
+  if (eye) { c.fillStyle = eye; ell(c, L * 0.5, -H * 0.2, 3.4, 2.6); }
+}
+
+// Bébé Cthulhu (de face) : tout en tête, de grands yeux et des tentacules de poche
+function drawBebe(c, { t, ink, body, dark }, silhouette, eye) {
+  for (const sd of [-1, 1]) {
+    c.fillStyle = ink(dark);                                     // petites ailes
+    const flap = Math.sin(t * 5) * 3;
+    c.beginPath();
+    c.moveTo(sd * 14, 16);
+    c.lineTo(sd * 44, -2 + flap);
+    c.lineTo(sd * 38, 12);
+    c.lineTo(sd * 46, 20 + flap);
+    c.lineTo(sd * 16, 28);
+    c.closePath();
+    c.fill();
+    c.fillStyle = ink(body);                                     // pieds
+    ell(c, sd * 9, 43, 7, 4.5);
+  }
+  c.fillStyle = ink(body);
+  ell(c, 0, 28, 17, 16);
+  ell(c, 0, -10, 31, 26);
+  if (!silhouette) {
+    c.fillStyle = 'rgba(255, 255, 255, 0.25)';
+    ell(c, -9, -25, 12, 5, -0.3);
+    ell(c, 0, 31, 10, 10);                                       // petit ventre
+  }
+  c.strokeStyle = ink(dark);
+  c.lineWidth = 5;
+  for (let i = 0; i < 5; i++) {
+    const x = -14 + i * 7, sw = Math.sin(t * 2 + i) * 3;
+    c.beginPath();
+    c.moveTo(x, 6);
+    c.quadraticCurveTo(x + sw, 14, x - sw, 19 + (i % 2) * 4);
+    c.stroke();
+  }
+  c.strokeStyle = ink(body);                                     // bras levés : « dans les bras ! »
+  c.lineWidth = 6;
+  for (const sd of [-1, 1]) line(c, [[sd * 14, 24], [sd * 25, 14]]);
+  if (silhouette || !eye) return;
+  for (const sd of [-1, 1]) {
+    c.fillStyle = eye;
+    ell(c, sd * 13, -6, 8.5, 10);
+    c.fillStyle = '#ffffff';
+    ell(c, sd * 13 - 3, -10, 3.4, 3.4);
+    ell(c, sd * 13 + 3, -2, 1.8, 1.8);
+    c.fillStyle = '#f090a8';
+    ell(c, sd * 24, 4, 4, 2.6);
+  }
+}
+
+// Crustacés : crabes (vus de face), écrevisses / homards / crevettes (vus de profil), et les inclassables
 function drawCrustVector(c, cr, { abom = false, silhouette = false, t = 0 } = {}) {
   const s = cr.shape;
   const st = abom ? ABOM_STYLE[cr.id] || {} : null;
@@ -1009,7 +1147,9 @@ function drawCrustVector(c, cr, { abom = false, silhouette = false, t = 0 } = {}
   c.lineJoin = 'round';
   if (st?.pre) st.pre(c, g);
 
-  if (s.type === 'crab') {
+  if (s.type === 'limule') drawLimule(c, g, silhouette, st?.noEye ? null : eyeCol);
+  else if (s.type === 'bebe') drawBebe(c, g, silhouette, st?.noEye ? null : eyeCol);
+  else if (s.type === 'crab') {
     const W = s.w, H = s.h, legLen = st?.legs || s.legs || 18;
     // pattes
     c.strokeStyle = ink(dark);
@@ -1098,10 +1238,15 @@ function drawCrustVector(c, cr, { abom = false, silhouette = false, t = 0 } = {}
   } else {
     const L = s.len, H = s.h;
     const shrimp = s.type === 'shrimp';
-    // antennes
-    c.strokeStyle = ink(dark);
-    c.lineWidth = 1.5;
-    for (let k = 0; k < 2; k++) {
+    // antennes (longs fouets de la langouste, larges palettes de la cigale de mer)
+    if (s.plates) {
+      c.fillStyle = ink(dark);
+      ell(c, L * 0.75, -H * 0.45, L * 0.2, H * 0.32, -0.3);
+      ell(c, L * 0.78, H * 0.15, L * 0.2, H * 0.32, 0.2);
+    }
+    c.strokeStyle = ink(s.whip ? body : dark);
+    c.lineWidth = s.whip ? 4 : 1.5;
+    for (let k = 0; k < (s.plates ? 0 : 2); k++) {
       c.beginPath();
       c.moveTo(L * 0.55, -H * 0.4);
       c.quadraticCurveTo(L * 1.2, -H * (2.6 - k), L * 1.55, -H * (0.4 - k * 0.6));

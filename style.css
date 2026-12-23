@@ -300,6 +300,7 @@ button { font-family: inherit; color: #fff; text-shadow: var(--outline); cursor:
 .menu-news li { margin: 0.15em 0; line-height: 1.25; }
 .news-link { color: #9ad0ff; text-decoration: none; }
 .news-link:hover { color: #ffe56a; text-decoration: underline; }
+.news-link { display: block; }
 #game.compact .menu-news { left: 0.5em; bottom: 0.5em; font-size: 0.78em; max-width: 36%; }
 
 /* ---------- Carte de prise ---------- */
@@ -578,6 +579,9 @@ button { font-family: inherit; color: #fff; text-shadow: var(--outline); cursor:
 
 /* ---------- Carnet : sections, Cthulhu ---------- */
 .book-nav .nav-sep { width: 1.5em; }
+.book-nav .btn, #book-pos { white-space: nowrap; }
+#game.compact .book-nav { gap: 0.35em; font-size: 0.9em; }
+#game.compact .book-nav .nav-sep { width: 0; }
 .book-nav [data-section].active { background: #b8861a; box-shadow: inset 0 0 0 0.1em #ffe08a; }
 .toc li { padding: 0.12em 0.3em; font-size: 0.98em; }
 .page.right.mythic { background: linear-gradient(to right, #9ab8a0 0 0.5em, #b4cdb8 0.5em 1.1em, #cfe2d2 1.1em); }
@@ -997,6 +1001,17 @@ img.ghost { opacity: 0.45; }
 .v-spot.locked .v-label { opacity: 0.6; }
 .v-spot.locked:hover { border-color: #8a8a90; background: rgba(0, 0, 0, 0.15); }
 .v-badge { font-style: normal; font-size: 0.85em; color: #1e140c; text-shadow: none; background: #ffd84a; border-radius: 0.25em; padding: 0 0.3em; margin-left: 0.2em; }
+/* salle des trophées : une plaque sous chaque cadre, et la navigation entre les salles */
+.trophy-label {
+  position: absolute; text-align: center; line-height: 1.1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  color: #2a1a0c; text-shadow: none; background: #d8b060; border-radius: 0.2em; box-shadow: inset 0 -0.12em 0 #a07a34;
+}
+.trophy-label b { font-size: 0.95em; }
+.trophy-label b, .trophy-label small { display: block; overflow: hidden; text-overflow: ellipsis; }
+.trophy-label.star { background: #ffe06a; }
+.trophy-nav { position: absolute; left: 0; right: 0; bottom: 1.5%; display: flex; align-items: center; justify-content: center; gap: 0.8em; }
+.trophy-nav span { min-width: 15em; text-align: center; padding: 0.2em 0.6em; background: rgba(20, 28, 80, 0.88); border-radius: 0.25em; }
+#game.compact .trophy-label { font-size: 0.72em; }
 #btn-village.notify { box-shadow: inset 0 0 0 0.12em #ffd84a, 0 0 0.8em rgba(255, 216, 74, 0.7); }
 
 /* ---------- Habitants : salutation et dialogue ---------- */
